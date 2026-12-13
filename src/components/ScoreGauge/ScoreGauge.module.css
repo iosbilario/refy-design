@@ -78,7 +78,9 @@
   white-space: nowrap;
 }
 .sm .label { display: none; }
-.md .label { font-size: 8px; } /* cabe no diâmetro interno de 40px */
+/* Cabe no diâmetro interno de 40px: em caixa alta mono com espaçamento (o padrão dos temas que não
+   definem --interface-label-*, como o Vidro) "Confiança" virava "CONFIAN…". */
+.md .label { font-size: 8px; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .arc {

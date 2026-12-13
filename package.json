@@ -1,7 +1,7 @@
 {
   "name": "@refy-design/web",
-  "version": "1.12.0",
-  "description": "Refy Design System — componentes React atômicos.",
+  "version": "1.13.0",
+  "description": "refy: React design system for web and React Native. One theme file restyles every component; MCP server and agent catalog included.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": [
@@ -67,13 +67,15 @@
     "agent:build": "node scripts/agent-kit.mjs",
     "mcp:worker": "node workers/mcp/build.mjs",
     "mcp:smoke": "node workers/mcp/smoke.mjs",
-    "agent:check": "node scripts/agent-kit.mjs --check && node --test tests/agent-kit.test.mjs tests/agent-discovery.test.mjs tests/collection-registry.test.mjs tests/maturity-registry.test.mjs tests/agent-collections.test.mjs tests/agent-init.test.mjs tests/agent-mcp.test.mjs tests/agent-theme-extract.test.mjs tests/agent-compare.test.mjs tests/agent-plugin.test.mjs tests/agent-mcp-remote.test.mjs tests/agent-check-guidance.test.mjs tests/agent-theme-precedence.test.mjs tests/agent-check-hooks.test.mjs tests/docs-sync.test.mjs tests/contribute-command.test.mjs tests/theme-contrast.test.mjs tests/avatar-group-names.test.mjs tests/catalog-search-terms.test.mjs tests/ci-scope.test.mjs tests/ensure-docker.test.mjs tests/native-parity.test.mjs tests/cdn-check.test.mjs tests/locale-split.test.mjs tests/site-motion-ticker.test.mjs && node scripts/native-parity.mjs --check"
+    "agent:check": "node scripts/agent-kit.mjs --check && node --test tests/agent-kit.test.mjs tests/agent-discovery.test.mjs tests/collection-registry.test.mjs tests/maturity-registry.test.mjs tests/agent-collections.test.mjs tests/agent-init.test.mjs tests/agent-mcp.test.mjs tests/mcp-tool-quality.test.mjs tests/brand-name-refy.test.mjs tests/agent-theme-extract.test.mjs tests/agent-compare.test.mjs tests/agent-plugin.test.mjs tests/agent-mcp-remote.test.mjs tests/agent-phonebook.test.mjs tests/agent-check-guidance.test.mjs tests/agent-theme-precedence.test.mjs tests/agent-check-hooks.test.mjs tests/docs-sync.test.mjs tests/contribute-command.test.mjs tests/theme-contrast.test.mjs tests/avatar-group-names.test.mjs tests/catalog-search-terms.test.mjs tests/ci-scope.test.mjs tests/ensure-docker.test.mjs tests/native-parity.test.mjs tests/cdn-check.test.mjs tests/locale-split.test.mjs tests/site-motion-ticker.test.mjs && node scripts/native-parity.mjs --check"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
   "devDependencies": {
+    "@a2ui/react": "0.15.0",
+    "@a2ui/web_core": "0.15.0",
     "@playwright/test": "1.64.1",
     "@storybook/addon-essentials": "^8.6.19",
     "@storybook/react-vite": "^8.6.19",
@@ -100,7 +102,8 @@
     "react-native-web": "^0.21.4",
     "storybook": "^8.6.19",
     "typescript": "^5.5.0",
-    "vite": "^6.4.5"
+    "vite": "^6.4.5",
+    "zod": "3.25.76"
   },
   "dependencies": {
     "@types/d3-geo": "^3.1.1",

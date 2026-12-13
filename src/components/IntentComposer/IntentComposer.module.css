@@ -141,6 +141,9 @@
   }
 }
 
+/* Vidro: o campo do compositor é a própria superfície do compositor, sem caixa nem lente. */
+.textarea > :global([data-glass-host]) { border: 0; background: transparent; box-shadow: none; outline: none; }
+.textarea > :global([data-glass-host]) > :global(canvas) { display: none; }
 .textarea > :global(label) { display: var(--composer-label-display, block); }
 .leadingActions { flex: 0 1 auto; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 

@@ -1,0 +1,616 @@
+{
+ "note": "Uniforms do motor da web capturados no Chromium (760x520, dpr 2), tema vidro claro, vidros em repouso.",
+ "window": {
+  "width": 760,
+  "height": 520
+ },
+ "dpr": 2,
+ "glass": [
+  {
+   "scene": "main",
+   "kind": "surface",
+   "width": 250,
+   "height": 89,
+   "corners": 28,
+   "tinted": null,
+   "surface": [
+    0.92549,
+    0.92549,
+    0.93333
+   ],
+   "uniforms": {
+    "uHalf": [
+     168.53932,
+     60
+    ],
+    "uUnit": 1.48333,
+    "uDevicePx": 0.67416,
+    "uBevel": 45.30337,
+    "uBand": 12.348,
+    "uCorners": [
+     37.75281,
+     37.75281,
+     37.75281,
+     37.75281
+    ],
+    "uFieldCorners": [
+     37.75281,
+     37.75281,
+     37.75281,
+     37.75281
+    ],
+    "uRim": 0.00006,
+    "uCaustic": 0.00001,
+    "uInner": 0.00001,
+    "uTopRefl": 0.00003,
+    "uTopBase": 0,
+    "uShadow": 0,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     1,
+     1,
+     1
+    ],
+    "uBorderWidth": 0,
+    "uBorderAlpha": 1,
+    "uOutlineWidth": 0,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": -0.61385,
+    "uFrost": 0.85,
+    "uFrostBlur": 4.04494,
+    "uFrostMix": 1,
+    "uFrostEdge": 1,
+    "uSaturation": 1.5,
+    "uBendCurve": 12,
+    "uEdgeBand": 0.245,
+    "uRadial": [
+     66.60674,
+     45.57303
+    ],
+    "uCssPx": 1.34831,
+    "uReach": 0,
+    "uMirror": [
+     0.00004,
+     0.00003,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     0.375
+    ],
+    "uSoft": 66
+   }
+  },
+  {
+   "scene": "main",
+   "kind": "control",
+   "width": 117,
+   "height": 48,
+   "corners": null,
+   "tinted": null,
+   "surface": [
+    0.92549,
+    0.92549,
+    0.93333
+   ],
+   "uniforms": {
+    "uHalf": [
+     146.25,
+     60
+    ],
+    "uUnit": 0.8,
+    "uDevicePx": 1.25,
+    "uBevel": 50.4,
+    "uBand": 0,
+    "uCorners": [
+     58.75,
+     58.75,
+     58.75,
+     58.75
+    ],
+    "uFieldCorners": [
+     58.75,
+     58.75,
+     58.75,
+     58.75
+    ],
+    "uRim": 0.55,
+    "uCaustic": 0.08,
+    "uInner": 0.1,
+    "uTopRefl": 0.3,
+    "uTopBase": 0.02,
+    "uShadow": 0.066,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     1,
+     1,
+     1
+    ],
+    "uBorderWidth": 0,
+    "uBorderAlpha": 1,
+    "uOutlineWidth": 0,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0.12,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": -1.50462,
+    "uFrost": 0.6,
+    "uFrostBlur": 0,
+    "uFrostMix": 1,
+    "uFrostEdge": 1,
+    "uSaturation": 1,
+    "uBendCurve": 1.6,
+    "uEdgeBand": 0.35,
+    "uRadial": [
+     0,
+     0
+    ],
+    "uCssPx": 2.5,
+    "uReach": 66,
+    "uMirror": [
+     1,
+     0.7,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     1
+    ],
+    "uSoft": 66
+   }
+  },
+  {
+   "scene": "main",
+   "kind": "control",
+   "width": 93,
+   "height": 48,
+   "corners": null,
+   "tinted": [
+    0.10588,
+    0.43529,
+    0.84706
+   ],
+   "surface": [
+    0.92549,
+    0.92549,
+    0.93333
+   ],
+   "uniforms": {
+    "uHalf": [
+     116.25,
+     60
+    ],
+    "uUnit": 0.8,
+    "uDevicePx": 1.25,
+    "uBevel": 50.4,
+    "uBand": 0,
+    "uCorners": [
+     58.75,
+     58.75,
+     58.75,
+     58.75
+    ],
+    "uFieldCorners": [
+     58.75,
+     58.75,
+     58.75,
+     58.75
+    ],
+    "uRim": 0.55,
+    "uCaustic": 0.08,
+    "uInner": 0.1,
+    "uTopRefl": 0.3,
+    "uTopBase": 0.02,
+    "uShadow": 0.066,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     0.10588,
+     0.43529,
+     0.84706
+    ],
+    "uBorder": [
+     0.10588,
+     0.43529,
+     0.84706
+    ],
+    "uBorderWidth": 0,
+    "uBorderAlpha": 1,
+    "uOutlineWidth": 0,
+    "uTextured": 0,
+    "uRefract": 0,
+    "uDisp": 0,
+    "uBlurCenter": 0,
+    "uBlurEdge": 0,
+    "uBlurShift": -1.50462,
+    "uFrost": 0,
+    "uFrostBlur": 0,
+    "uFrostMix": 1,
+    "uFrostEdge": 1,
+    "uSaturation": 1,
+    "uBendCurve": 1.6,
+    "uEdgeBand": 0.35,
+    "uRadial": [
+     0,
+     0
+    ],
+    "uCssPx": 2.5,
+    "uReach": 0,
+    "uMirror": [
+     0,
+     0,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     0
+    ],
+    "uSoft": 0
+   }
+  },
+  {
+   "scene": "s2",
+   "kind": "field",
+   "width": 280,
+   "height": 40,
+   "corners": null,
+   "tinted": null,
+   "surface": [
+    1,
+    1,
+    1
+   ],
+   "uniforms": {
+    "uHalf": [
+     420,
+     60
+    ],
+    "uUnit": 0.66667,
+    "uDevicePx": 1.5,
+    "uBevel": 50.4,
+    "uBand": 0,
+    "uCorners": [
+     58.5,
+     58.5,
+     58.5,
+     58.5
+    ],
+    "uFieldCorners": [
+     58.5,
+     58.5,
+     58.5,
+     58.5
+    ],
+    "uRim": 0.4125,
+    "uCaustic": 0.02,
+    "uInner": 0.025,
+    "uTopRefl": 0.075,
+    "uTopBase": 0.005,
+    "uShadow": 0.11484,
+    "uShadowSoft": 85.068,
+    "uShadowOffset": 20.02,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     1,
+     1,
+     1
+    ],
+    "uBorderWidth": 0,
+    "uBorderAlpha": 1,
+    "uOutlineWidth": 2.55,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0.12,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": -1.76765,
+    "uFrost": 0.74,
+    "uFrostBlur": 10.5,
+    "uFrostMix": 1,
+    "uFrostEdge": 1,
+    "uSaturation": 2,
+    "uBendCurve": 1.6,
+    "uEdgeBand": 0.35,
+    "uRadial": [
+     0,
+     0
+    ],
+    "uCssPx": 3,
+    "uReach": 72,
+    "uMirror": [
+     0.1625,
+     0.11375,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     0.65
+    ],
+    "uSoft": 72
+   }
+  },
+  {
+   "scene": "s2",
+   "kind": "pane",
+   "width": 448,
+   "height": 181,
+   "corners": 38,
+   "tinted": null,
+   "surface": [
+    0,
+    0,
+    0
+   ],
+   "uniforms": {
+    "uHalf": [
+     148.50829,
+     60
+    ],
+    "uUnit": 3.01667,
+    "uDevicePx": 0.33149,
+    "uBevel": 30.23204,
+    "uBand": 12.348,
+    "uCorners": [
+     25.19337,
+     25.19337,
+     25.19337,
+     25.19337
+    ],
+    "uFieldCorners": [
+     25.19337,
+     25.19337,
+     25.19337,
+     25.19337
+    ],
+    "uRim": 0.00006,
+    "uCaustic": 0.00001,
+    "uInner": 0.00001,
+    "uTopRefl": 0.00003,
+    "uTopBase": 0,
+    "uShadow": 0,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     0,
+     0,
+     0
+    ],
+    "uBorderWidth": 0.1989,
+    "uBorderAlpha": 0.08,
+    "uOutlineWidth": 0,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": 0.41026,
+    "uFrost": 0.6,
+    "uFrostBlur": 6.79558,
+    "uFrostMix": 0.89,
+    "uFrostEdge": 1.15,
+    "uSaturation": 1.5,
+    "uBendCurve": 12,
+    "uEdgeBand": 0.245,
+    "uRadial": [
+     32.75138,
+     22.40884
+    ],
+    "uCssPx": 0.66298,
+    "uReach": 0,
+    "uMirror": [
+     0.0001,
+     0.00007,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     1
+    ],
+    "uSoft": 63.64641
+   }
+  },
+  {
+   "scene": "s3",
+   "kind": "tile",
+   "width": 360,
+   "height": 40,
+   "corners": 18,
+   "tinted": null,
+   "surface": [
+    1,
+    1,
+    1
+   ],
+   "uniforms": {
+    "uHalf": [
+     540,
+     60
+    ],
+    "uUnit": 0.66667,
+    "uDevicePx": 1.5,
+    "uBevel": 50.4,
+    "uBand": 12.348,
+    "uCorners": [
+     54,
+     54,
+     54,
+     54
+    ],
+    "uFieldCorners": [
+     54,
+     54,
+     54,
+     54
+    ],
+    "uRim": 0.00006,
+    "uCaustic": 0.00001,
+    "uInner": 0.00001,
+    "uTopRefl": 0.00003,
+    "uTopBase": 0,
+    "uShadow": 0,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     0,
+     0,
+     0
+    ],
+    "uBorderWidth": 0.9,
+    "uBorderAlpha": 0.08,
+    "uOutlineWidth": 0,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": -1.76765,
+    "uFrost": 0.6,
+    "uFrostBlur": 30.75,
+    "uFrostMix": 0.89,
+    "uFrostEdge": 1.15,
+    "uSaturation": 1.5,
+    "uBendCurve": 12,
+    "uEdgeBand": 0.245,
+    "uRadial": [
+     148.2,
+     101.4
+    ],
+    "uCssPx": 3,
+    "uReach": 0,
+    "uMirror": [
+     0.0001,
+     0.00007,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     1
+    ],
+    "uSoft": 72
+   }
+  },
+  {
+   "scene": "s3",
+   "kind": "toast",
+   "width": 280,
+   "height": 63,
+   "corners": 22,
+   "tinted": null,
+   "surface": [
+    1,
+    1,
+    1
+   ],
+   "uniforms": {
+    "uHalf": [
+     266.66666,
+     60
+    ],
+    "uUnit": 1.05,
+    "uDevicePx": 0.95238,
+    "uBevel": 50.28571,
+    "uBand": 12.348,
+    "uCorners": [
+     41.90476,
+     41.90476,
+     41.90476,
+     41.90476
+    ],
+    "uFieldCorners": [
+     41.90476,
+     41.90476,
+     41.90476,
+     41.90476
+    ],
+    "uRim": 0.00006,
+    "uCaustic": 0.00001,
+    "uInner": 0.00001,
+    "uTopRefl": 0.00003,
+    "uTopBase": 0,
+    "uShadow": 0,
+    "uShadowSoft": 20.4,
+    "uShadowOffset": 11,
+    "uColor": [
+     1,
+     1,
+     1
+    ],
+    "uBorder": [
+     0,
+     0,
+     0
+    ],
+    "uBorderWidth": 0.57143,
+    "uBorderAlpha": 0.08,
+    "uOutlineWidth": 0,
+    "uTextured": 1,
+    "uRefract": 44,
+    "uDisp": 0,
+    "uBlurCenter": 0.35,
+    "uBlurEdge": 2.2,
+    "uBlurShift": -1.1123,
+    "uFrost": 0.6,
+    "uFrostBlur": 19.52381,
+    "uFrostMix": 0.89,
+    "uFrostEdge": 1.15,
+    "uSaturation": 1.5,
+    "uBendCurve": 12,
+    "uEdgeBand": 0.245,
+    "uRadial": [
+     94.09524,
+     64.38095
+    ],
+    "uCssPx": 1.90476,
+    "uReach": 0,
+    "uMirror": [
+     0.0001,
+     0.00007,
+     34.8,
+     0.65
+    ],
+    "uBounce": [
+     0.6,
+     1
+    ],
+    "uSoft": 66
+   }
+  }
+ ]
+}

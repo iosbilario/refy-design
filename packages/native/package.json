@@ -1,6 +1,6 @@
 {
   "name": "@refy-design/mobile",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Componentes do Refy em React Native, com o mesmo contrato de props da web.",
   "license": "Apache-2.0",
   "author": "Vinícius Coimbra",
@@ -26,6 +26,10 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./glass": {
+      "types": "./dist/types/glass/index.d.ts",
+      "default": "./dist/glass.js"
     },
     "./package.json": "./package.json"
   },
@@ -59,7 +63,13 @@
   "peerDependencies": {
     "react": ">=19.1",
     "react-native": ">=0.76",
-    "react-native-svg": ">=15"
+    "react-native-svg": ">=15",
+    "@shopify/react-native-skia": ">=2.2"
+  },
+  "peerDependenciesMeta": {
+    "@shopify/react-native-skia": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@react-native/babel-preset": "^0.81.4",

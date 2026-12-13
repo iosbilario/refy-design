@@ -5,6 +5,7 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { InputControl } from "./InputControl";
 import styles from "./Input.module.css";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 
 /** Props for the text Input field. */
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix">, InputCoreProps {
@@ -44,6 +45,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 ) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
+  const glassHost = useGlassHost();
   const helpId = fieldId && (error || hint) ? `${fieldId}-help` : undefined;
   return (
     <div className={cn(styles.field, block && styles.block, className)}>
@@ -53,8 +55,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         </label>
       )}
       <div
+        {...glassHost}
         data-refy-field="" className={cn(field.surface, styles.shell, error && field.error, disabled && field.disabled)}
       >
+        <GlassFill kind="field" />
         {prefix && <span className={styles.affix}>{prefix}</span>}
         <InputControl
           ref={ref}

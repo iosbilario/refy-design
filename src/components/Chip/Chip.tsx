@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 import field from "../Input/Field.module.css";
 import styles from "./Chip.module.css";
 
@@ -83,9 +84,14 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       'Refy Chip: selectionMode="radio" outside ChipGroup has no arrow-key navigation. Wrap the chips in <ChipGroup mode="single" label="…">.',
     );
   }, [group, selectionModeProp]);
+  // Vidro: o chip de filtro é um botão de vidro; selecionado, tinge o vidro com o próprio fundo.
+  // O chip de seleção mora dentro do campo, que já é vidro: vidro sobre vidro some.
+  const glassHost = useGlassHost();
+  const glassed = variant !== "selection";
   return (
     <button
       ref={ref}
+      {...(glassed ? glassHost : {})}
       type="button"
       className={cn(
         styles.chip,
@@ -111,6 +117,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
           }
         : {})}
     >
+      {glassed && <GlassFill tinted={selected} />}
       {showCheck && (
         <span className={styles.check} aria-hidden="true">
           <svg

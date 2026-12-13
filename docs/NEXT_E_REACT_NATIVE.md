@@ -56,3 +56,5 @@ npx expo install @refy-design/mobile react-native-svg
 Os dois lados implementam `@refy-design/web/contracts`. Uma prop nova num componente web que também exista no nativo entra primeiro no contrato; o `tsc` de cada lado reprova quem divergir.
 
 `@refy-design/mobile` está no npm e traz os tokens resolvidos dentro dele; `@refy/tokens` é interno e não é publicado à parte.
+
+O `@shopify/react-native-skia` é dependência opcional: só o tema de vidro usa, pelo `@refy-design/mobile/glass` (ver [packages/native/README.md](../packages/native/README.md#tema-de-vidro)). Sem ele o vidro fica fosco.

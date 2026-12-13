@@ -132,3 +132,9 @@
     transition: none;
   }
 }
+
+/* Material vidro: o canvas desenha caixa, marca e tampa; o CSS por baixo é o que fica sem WebGL2. */
+.glassBox { position: relative; width: 22px; height: 22px; margin-top: 0; border-radius: 30%; }
+/* !important: as regras de hover, checked e active do .box têm mais especificidade, e o vidro desenha esses estados sozinho. */
+.glassBox[data-glass-ready] { border-color: transparent !important; background: transparent !important; transform: none !important; }
+.glassBox[data-glass-ready] svg { visibility: hidden; }

@@ -290,13 +290,17 @@ for (const r of routes) {
 }
 writeFileSync(join(out, "_redirects"), `${[...redirects].map(([from, to]) => `${from} ${to} 301`).join("\n")}\n${LOCALES.map((L) => `${oldAt(L, "/blocks")}/* ${at(L, "/templates")}/:splat 301`).join("\n")}\n`);
 // Arquivo com hash muda de nome a cada build: pode ficar um ano no cache. HTML revalida sempre.
-writeFileSync(join(out, "_headers"), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/version.json\n  Cache-Control: no-cache\n\n/.well-known/mcp-registry-auth\n  Content-Type: text/plain; charset=utf-8\n\n/.well-known/openai-apps-challenge\n  Content-Type: text/plain; charset=utf-8\n`);
+writeFileSync(join(out, "_headers"), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/version.json\n  Cache-Control: no-cache\n\n/.well-known/mcp-registry-auth\n  Content-Type: text/plain; charset=utf-8\n\n/.well-known/openai-apps-challenge\n  Content-Type: text/plain; charset=utf-8\n\n/.well-known/agent-phonebook.json\n  Content-Type: application/json; charset=utf-8\n\n/.well-known/glama.json\n  Content-Type: application/json; charset=utf-8\n`);
 copyFileSync("site/og.png", join(out, "og.png"));
 // Chave pública que prova ao registro oficial de servidores MCP que refy.design publica design.refy/refy.
 mkdirSync(join(out, ".well-known"), { recursive: true });
 copyFileSync("site/well-known/mcp-registry-auth", join(out, ".well-known", "mcp-registry-auth"));
 // Token público que prova ao portal de plugins do OpenAI que refy.design serve o MCP remoto.
 copyFileSync("site/well-known/openai-apps-challenge", join(out, ".well-known", "openai-apps-challenge"));
+// Listagem no Agent Phonebook (directory.banksyai.com): o arquivo no domínio prova que o MCP é nosso.
+copyFileSync("site/well-known/agent-phonebook.json", join(out, ".well-known", "agent-phonebook.json"));
+// Glama: token público que prova que refy.design é dono do conector design.refy/refy (rechecado todo dia).
+copyFileSync("site/well-known/glama.json", join(out, ".well-known", "glama.json"));
 // IndexNow: Bing e Yandex aceitam aviso de página nova com esta chave pública (scripts/indexnow.mjs).
 writeFileSync(join(out, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /block-preview.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
@@ -312,7 +316,7 @@ writeFileSync(join(out, "llms.txt"), `# refy
 
 > ${homeDescription} Biblioteca React e TypeScript, licença Apache 2.0, pacote \`@refy-design/web\`.
 
-O texto completo de docs, componentes e templates está em ${SITE}/llms-full.txt. Agentes de código que já instalaram o pacote consultam o catálogo local com \`npm exec --offline -- refy-agent catalog <necessidade>\` ou pelo servidor MCP (${SITE}/para-ias/mcp). Para o agente montar a tela por mensagens A2UI 1.0 com os componentes do refy, veja ${SITE}/docs/a2ui (pacote \`@refy-design/a2ui\`).
+O texto completo de docs, componentes e templates está em ${SITE}/llms-full.txt. Agentes de código que já instalaram o pacote consultam o catálogo local com \`npm exec --offline -- refy-agent catalog <necessidade>\` ou pelo servidor MCP (${SITE}/para-ias/mcp). Para o agente montar a tela por mensagens A2UI 1.0 com os componentes do refy, veja ${SITE}/docs/a2ui (pacote \`@refy-design/a2ui\`); o playground em ${SITE}/para-ias/a2ui toca cenários gravados e gera a instrução para qualquer IA.
 
 ${section("Docs", by("/docs/"))}
 ${section("Para IAs", by("/para-ias"))}

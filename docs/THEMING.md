@@ -172,6 +172,28 @@ A aba **Exportar** oferece JSON completo das sobreposições e o exemplo de `The
 
 O claro Refy usa fundo branco. Os novos controles de tipografia, forma e medidas alteram o tema compartilhado; trocar o modo preserva esses ajustes. Cores podem ser editadas por modo. A API pública `RefyTheme` mantém suporte às sobreposições existentes por compatibilidade; temas antigos com atributos estruturais diferentes entre modos precisam de revisão ao adotar a nova convenção.
 
+## Material vidro
+
+`"material": "glass"` no tema liga o vidro líquido em Button (menos ghost e field),
+Card, Segmented, Switch, Checkbox, Slider, Input, Modal, Menu, Popover, Toast e Accordion; sem o campo, ou com `"solid"`, nada muda. O tema Vidro
+(`src/themes/vidro.json`) declara o campo e traz cores, raios, alturas e pesos
+medidos no Liquid Glass UI. O motor é o desse projeto (MIT, `src/material/liquidGlass/`),
+baixado por `import()` só quando um tema de vidro monta um desses componentes.
+Sem WebGL2, ou antes do primeiro quadro, vale o CSS do tema. O Segmented lê
+`--segmented-background`, `--segmented-gap` e `--segmented-padding`. O Menu lê
+`--menu-radius`, `--menu-item-height`, `--menu-item-padding`, `--menu-item-size`,
+`--menu-item-weight`, `--menu-item-radius` e `--menu-item-active-background`; o Popover,
+`--popover-radius`; o Toast, `--toast-radius`. Menu, Popover e as demais superfícies
+flutuantes rolam por dentro do vidro, porque a tela do vidro passa da caixa. No Menu e no
+Popover, o vidro do botão que abre o painel cresce até virar o painel e volta para ele
+(abertura `grow` do Liquid Glass UI); o menu aberto num ponto, sem botão, usa o painel comum.
+
+No `@refy-design/mobile` o mesmo campo desenha vidro fosco nesses componentes (tinta,
+linha e sombra). Com o `@shopify/react-native-skia` instalado, dependência opcional, e a
+tela dentro de `GlassBackdrop` (`@refy-design/mobile/glass`), o vidro dobra, desfoca, satura
+e tinge uma foto da tela, com o shader da web reescrito em SkSL. A foto sai ao montar, ao
+mudar de tamanho e quando o app chama a função de `useGlassBackdrop()`.
+
 ## Código com sintaxe
 
 CodeBlock aceita `language="tsx"`, `ts`, `js`, `json`, `css`, `html` e `bash`. Palavras-chave, strings, números, propriedades, funções, tags e comentários usam os tokens `--code-syntax-*` de claro/escuro. `--code-font-size` permite ajustar o tamanho. A cópia preserva o texto original; `children` e `secret` continuam suportados. Nenhum HTML do snippet é executado.

@@ -1,7 +1,8 @@
 "use client";
 import { AnchoredSurface } from "../../lib/AnchoredSurface";
+import { GlassAnchorProvider, useGlassPopup } from "../../material/Glass";
 import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode, HTMLAttributes } from "react";
+import type { CSSProperties, ReactNode, HTMLAttributes } from "react";
 import { Kbd } from "../Kbd";
 import { cn } from "../../lib/cn";
 import styles from "./Menu.module.css";
@@ -78,6 +79,16 @@ export function Menu({
 }: MenuProps) {
   const m = useComponentMessages("menu", enMessages.menu);
   const ariaLabel = ariaLabelProp ?? m.label;
+  // Vidro: o vidro do botão cresce até virar o menu (glass-menu.tsx, abertura "grow"). Aberto num
+  // ponto (menu de contexto) não há botão de onde crescer: vale o painel de vidro comum.
+  const { popup: glassPopup, bridge: glassBridge } = useGlassPopup("grow", matchWidth);
+  // Só cresce de um gatilho que é vidro: de um botão fantasma (sino do Topbar) não há vidro para
+  // crescer, e o menu saía quase sem superfície.
+  const [glassTrigger, setGlassTrigger] = useState(false);
+  useLayoutEffect(() => {
+    setGlassTrigger(!!wrapRef.current?.querySelector(":scope > [data-glass-host]:not([popover])"));
+  });
+  const growPopup = anchorPoint || !glassTrigger ? null : glassPopup;
   const generatedId = useId();
   const menuId = id ?? generatedId;
   const initial = useRef("first");
@@ -161,9 +172,10 @@ export function Menu({
 
   return (
     <div ref={wrapRef} className={cn(styles.wrap, className)} onKeyDown={onKeyDown}>
-      {trigger}
+      {glassBridge}
+      <GlassAnchorProvider value={growPopup}>{trigger}</GlassAnchorProvider>
       {(
-        <AnchoredSurface open={open} anchorPoint={anchorPoint} onClose={() => onOpenChange(false)} side={side} align={align} matchWidth={matchWidth}
+        <AnchoredSurface open={open} glassPopup={growPopup} anchorPoint={anchorPoint} onClose={() => onOpenChange(false)} side={side} align={align} matchWidth={matchWidth}
           id={menuId} tabIndex={0} aria-label={ariaLabel}
           role="menu"
           aria-activedescendant={items[activeIndex] ? `${menuId}-${items[activeIndex].id}` : undefined}
@@ -185,6 +197,7 @@ export function Menu({
                 key={entry.id}
                 id={`${menuId}-${entry.id}`}
                 role="menuitem"
+                style={{ "--glass-i": index } as CSSProperties}
                 aria-disabled={entry.disabled || undefined}
                 className={cn(
                   styles.item,

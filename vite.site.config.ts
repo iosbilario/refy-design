@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
 import { demoText } from "./scripts/vite-demo-text.mjs";
 import { nativePreview } from "./scripts/vite-native-preview.mjs";
 import { localeSplit } from "./scripts/vite-locale-split.mjs";
@@ -12,6 +13,12 @@ export default defineConfig({
   // Dicionários divididos por página e família (scripts/vite-locale-split.mjs).
   plugins: [demoText(), nativePreview(), localeSplit()],
   publicDir: false,
+  // O playground A2UI importa o catálogo de packages/a2ui/src, que pede "@refy-design/web": aqui ele
+  // é o código deste repo, com o mesmo React e o mesmo contexto de tema do site.
+  resolve: {
+    alias: [{ find: /^@refy-design\/web$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) }],
+    dedupe: ["react", "react-dom", "@a2ui/react", "@a2ui/web_core", "zod"],
+  },
   build: {
     outDir: "../dist-site",
     emptyOutDir: true,

@@ -9,7 +9,7 @@ import { searchFamilies, useFamilySearch } from "../RefySitePage/familySearch";
 import { normalizeSearchText } from "./collections";
 import { PreviewFrame } from "./PreviewFrame";
 import { ThemeEditor } from "./ThemeEditor";
-import { changeConfig, defaultConfig, resolveTheme, usePreviewConfig } from "./themeConfig";
+import { changeConfig, resolveTheme, usePreviewConfig } from "./themeConfig";
 import type { PlaygroundConfig, Skin } from "./themeConfig";
 import { downloadThemeFile } from "./themeFile";
 import { typographyNames, typographyTheme } from "./typographySample";
@@ -24,7 +24,6 @@ import styles from "./PlaygroundStudio.module.css";
 const levels = ["Átomos", "Moléculas", "Organismos"] as const;
 const singular: Record<string, string> = { "Átomos": "Átomo", "Moléculas": "Molécula", "Organismos": "Organismo" };
 const widths = { desktop: "100%", tablet: "768px", mobile: "390px" } as const;
-const chromeTheme = resolveTheme(defaultConfig);
 const isColor = (value: string) => /^(#|rgb|hsl|oklch|color-mix)/i.test(value.trim());
 type Sheet = "closed" | "half" | "full";
 
@@ -236,7 +235,9 @@ export function PlaygroundStudio({
   );
 
   return (
-    <ThemeProvider isolate theme={chromeTheme} mode={chromeMode} className={styles.studio} data-testid="playground-studio">
+    // O painel veste o tema escolhido, como o resto do site: preso no Refy, o Exportar e as abas
+    // ficavam verdes com qualquer tema (10/12).
+    <ThemeProvider isolate theme={base} mode={chromeMode} className={styles.studio} data-testid="playground-studio">
       <ThemeProvider isolate theme={theme} mode={config.theme} hidden aria-hidden="true"><div ref={probe} /></ThemeProvider>
       <header className={styles.bar}>
         <div className={styles.title}>

@@ -1,6 +1,6 @@
 {
   "about": "Gerado por scripts/native-parity.mjs. igual: existe no mobile sem seção no DIVERGENCIAS.md; com-divergencia: existe e tem seção; so-web: não existe no mobile.",
-  "mobileVersion": "1.4.0",
+  "mobileVersion": "1.5.0",
   "summary": {
     "igual": 13,
     "com-divergencia": 104,

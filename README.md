@@ -21,6 +21,7 @@
 - [Playground](https://refy.design/en/playground): pick a theme, change colors, fonts, shapes and motion, and export it.
 - [Templates](https://refy.design/en/templates): full screens for a purpose, running on refy.
 - [MCP server](docs/MCP.md) for Claude Code, Codex, Kiro and VS Code.
+- In the official stores: [refy in the Claude directory](https://claude.ai/directory/refy-design) and [refy in ChatGPT plugins](https://chatgpt.com/plugins/plugin_asdk_app_6af4e5a94ea481919e41373eec640825), with nothing to install.
 - [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## When to use refy
@@ -85,7 +86,7 @@ export function SignUp() {
 
 `global.css` is an optional reset for new projects and affects the whole app. `fonts.css` is optional if your product already loads its fonts. [Themes and export](docs/THEMING.md).
 
-Next.js App Router (Server Components): [docs/NEXT_E_REACT_NATIVE.md](docs/NEXT_E_REACT_NATIVE.md). React Native: `npx expo install @refy-design/mobile react-native-svg`, with the same props and the same theme JSON as the web ([guide](packages/native/README.md)).
+Next.js App Router (Server Components): [docs/NEXT_E_REACT_NATIVE.md](docs/NEXT_E_REACT_NATIVE.md). React Native: `npx expo install @refy-design/mobile react-native-svg`, with the same props and the same theme JSON as the web ([guide](packages/native/README.md)). The glass theme draws real glass on the phone when the app also installs `@shopify/react-native-skia`, which is optional.
 
 A2UI: `npm install @refy-design/a2ui` draws an agent's A2UI 1.0 messages with refy components and theme, on the web or in React Native (`@refy-design/a2ui/native`) ([guide](packages/a2ui/README.md)).
 

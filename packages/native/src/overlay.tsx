@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Animated, Easing, Modal as RNModal, Pressable, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, Modal as RNModal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 import { useRefy } from "./theme";
 import { useReducedMotion } from "./hooks";
+import { GlassFill, GlassNest, useMaterial } from "./material";
 
 export type Side = "top" | "bottom" | "left" | "right";
 export type Align = "start" | "center" | "end";
@@ -73,6 +74,9 @@ export interface AnchoredLayerProps {
  */
 export function AnchoredLayer({ open, onClose, anchorRef, anchorPoint, side = "bottom", align = "start", gap = 6, matchWidth, scrim, spotlight, label, role, panelStyle, children }: AnchoredLayerProps) {
   const t = useRefy();
+  // Vidro: o painel é vidro de superfície com o canto que o panelSurface pôs no estilo.
+  const glass = useMaterial() === "glass";
+  const glassRadius = Number(StyleSheet.flatten(panelStyle)?.borderRadius ?? t.pick<number>("--radius-default", 6));
   const reduced = useReducedMotion(t.pick("--motion-reduced", 0) === 1);
   const viewport = useWindowDimensions();
   const [present, setPresent] = useState(open);
@@ -137,7 +141,8 @@ export function AnchoredLayer({ open, onClose, anchorRef, anchorPoint, side = "b
           panelStyle,
         ]}
       >
-        {children}
+        {glass && <GlassFill kind="pane" radius={glassRadius} />}
+        <GlassNest>{children}</GlassNest>
       </Animated.View>
     </RNModal>
   );
@@ -155,13 +160,16 @@ export function spotlightRects(anchor: Rect, pad: number, viewport: { width: num
   ];
 }
 
-/** Superfície dos painéis (Popover, Menu): a mesma cadeia de tokens da web. */
-export function panelSurface(t: ReturnType<typeof useRefy>): ViewStyle {
+/** Superfície dos painéis (Popover, Menu): a mesma cadeia de tokens da web. `radius`: o hook de canto do componente. */
+export function panelSurface(t: ReturnType<typeof useRefy>, radius?: string): ViewStyle {
+  const borderRadius = radius ? t.pick<number>(radius, "--radius-default", 6) : t.pick<number>("--radius-default", 6);
+  // Vidro: fundo, linha e sombra são do vidro (GlassFill no AnchoredLayer).
+  if (t.theme.material === "glass") return { borderRadius, borderWidth: 0 };
   return {
     backgroundColor: t.pick<string>("--surface", "--surface-container"),
     borderWidth: t.pick<number>("--surface-border-width", 1),
     borderColor: t.pick<string>("--line", "--surface-container-high"),
-    borderRadius: t.pick<number>("--radius-default", 6),
+    borderRadius,
     boxShadow: t.pick<string>("--elev-3", "") || undefined,
   };
 }

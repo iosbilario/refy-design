@@ -1,7 +1,9 @@
 .card { min-width: 0; display: grid; gap: var(--space-2); color: var(--ink-1); font-family: var(--font-body); }
 .header { display: flex; align-items: flex-start; gap: var(--space-2); }
 .header h3 { min-height: 24px; flex: 1; min-width: 0; margin: 0; font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-semi); line-height: var(--leading-normal); overflow-wrap: anywhere; }
-.header h3 button { padding: 0; height: auto; min-height: 24px; border: 0; background: transparent; color: inherit; font: inherit; white-space: normal; max-width: 100%; justify-content: flex-start; text-align: start; overflow-wrap: anywhere; }
+.header h3 button { padding: 0; height: auto; min-height: 24px; border: 0; background: transparent; color: inherit; font: inherit; white-space: normal; max-width: 100%; justify-content: flex-start; text-align: start; overflow-wrap: anywhere;
+  /* Título de duas linhas: com raio de pílula (Vidro) o botão recortava a primeira letra de cada linha. */
+  border-radius: var(--radius-xs, 4px); overflow: visible; }
 .header h3 button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .controls { display: flex; align-items: center; flex: none; gap: var(--space-1); margin-block: calc(var(--space-1) * -1); }
 .leading { display: flex; align-items: center; flex: none; min-height: 24px; color: var(--ink-3); }

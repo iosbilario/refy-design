@@ -4,6 +4,8 @@ export { RefyProvider, RefyScope, useRefy } from "./theme";
 export type { FontResolver, RefyContext, RefyNativeMode, RefyProviderProps } from "./theme";
 export { MIN_TOUCH } from "./primitives";
 export { useReducedMotion } from "./hooks";
+export { GlassFill, GlassNest, glassLook, registerGlassRenderer, useMaterial } from "./material";
+export type { GlassFillProps, GlassKind, GlassLook, GlassRadius, GlassRenderProps, RefyMaterial } from "./material";
 
 export * from "./components/Badge";
 export * from "./components/BrandLogo";

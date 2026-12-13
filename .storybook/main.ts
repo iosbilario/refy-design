@@ -23,6 +23,15 @@ const config: StorybookConfig = {
       "**/storybook-static/**", "**/playwright-report/**", "**/test-results/**",
       "**/.local-release/**", "**/dist/**", "**/graft/**",
     ];
+    // A página Para IAs do site leva o playground A2UI, que importa o catálogo de packages/a2ui/src.
+    // Lá "@refy-design/web" é o código deste repo, como no vite.site.config.ts.
+    config.resolve ??= {};
+    const aliases = config.resolve.alias;
+    config.resolve.alias = [
+      ...(Array.isArray(aliases) ? aliases : Object.entries(aliases ?? {}).map(([find, replacement]) => ({ find, replacement }))),
+      { find: /^@refy-design\/web$/, replacement: resolve("src/index.ts") },
+    ];
+    config.resolve.dedupe = [...(config.resolve.dedupe ?? []), "react", "react-dom", "@a2ui/react", "@a2ui/web_core", "zod"];
     config.plugins ??= [];
     config.plugins.push(nativePreview());
     // O docgen do Storybook não lê o pacote mobile: lá não há story, e o import do react-native

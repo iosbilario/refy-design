@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Callout, CodeBlock, NavCard, Prose, Segmented, SettingsSubnav } from "../../index";
 import type { SettingsSubnavLinkProps } from "../../index";
@@ -42,6 +43,13 @@ const themeFile = `{
     "light": { "--primary": "#2643d1" },
     "dark": { "--primary": "#8ea0ff" }
   }
+}`;
+
+const glassFile = `{
+  "name": "vidro",
+  "label": "Vidro",
+  "material": "glass",
+  "tokens": { "--button-radius": "9999px", "--card-radius": "28px" }
 }`;
 
 const themeUseFor = (file: string) => `import { ThemeProvider } from "@refy-design/web";
@@ -146,17 +154,86 @@ const nativeList = nativeComponents.join(", ");
 const createApp = (folder: string) => `npm create vite@latest ${folder} -- --template react-ts
 cd ${folder}`;
 
+// Prompt para colar no agente de código: o caminho de quem já trabalha com IA. Os comandos são os
+// mesmos das seções à mão logo abaixo; mudou um, muda o outro.
+type AgentTarget = "both" | "web" | "mobile";
+interface AgentText {
+  targetLabel: string; targets: Record<AgentTarget, string>;
+  intro: ReactNode; after: ReactNode;
+  head: Record<AgentTarget, string>;
+  web: (folder: string) => string; mobile: string; catalog: Record<AgentTarget, string>;
+  screen: Record<AgentTarget, string>; check: Record<AgentTarget, string>;
+}
+const agentText: Record<Locale, AgentText> = {
+  pt: {
+    targetLabel: "Onde", targets: { both: "Web e Mobile", web: "Só Web", mobile: "Só Mobile" },
+    intro: <>Copie o texto e cole no Claude Code, Codex, Cursor ou outro agente de código, dentro da pasta do projeto. Ele instala, aplica o tema e monta a primeira tela. Para o agente achar os componentes sem adivinhar, ligue antes o <a href="/para-ias/mcp">MCP</a> ou o <a href="/para-ias/plugin">plugin</a>.</>,
+    after: <>Prefere fazer à mão? Os quatro passos abaixo são os mesmos que o agente segue.</>,
+    head: { both: "Configure o refy (https://refy.design) neste projeto, na web e no celular.", web: "Configure o refy (https://refy.design) neste projeto web.", mobile: "Configure o refy (https://refy.design) neste app React Native." },
+    web: (folder) => `Web: se não houver app React 18 ou mais, crie um com \`npm create vite@latest ${folder} -- --template react-ts\`. Instale \`@refy-design/web\`, importe uma vez na entrada do app \`@refy-design/web/tokens.css\` e \`@refy-design/web/fonts.css\` e envolva o app em \`ThemeProvider\` com \`refySiteTheme\`.`,
+    mobile: "Mobile: se não houver app Expo, crie um com `npx create-expo-app`. Rode `npx expo install @refy-design/mobile react-native-svg` e envolva o app em `RefyProvider`.",
+    catalog: { both: "Antes de cada tela, consulte o catálogo do refy: pelo MCP (https://refy.design/mcp), se estiver conectado, ou com `npm exec --offline -- refy-agent catalog <necessidade>` e `refy-agent component <Nome>`. Use só componentes que existem.", web: "Antes de cada tela, consulte o catálogo do refy: pelo MCP (https://refy.design/mcp), se estiver conectado, ou com `npm exec --offline -- refy-agent catalog <necessidade>` e `refy-agent component <Nome>`. Use só componentes que existem.", mobile: "Antes de cada tela, consulte o catálogo do refy pelo MCP (https://refy.design/mcp), se estiver conectado, ou em https://refy.design/llms.txt. Use só componentes que existem no `@refy-design/mobile`." },
+    screen: { both: "Monte uma tela de entrada (e-mail, senha e botão Entrar) com componentes do refy, na web e no celular.", web: "Monte uma tela de entrada (e-mail, senha e botão Entrar) com componentes do refy.", mobile: "Monte uma tela de entrada (e-mail, senha e botão Entrar) com componentes do refy." },
+    check: { both: "Cor, fonte e raio vêm do tema: nada de CSS solto nem de `button` ou `input` crus. Confira a tela web com `npm exec --offline -- refy-agent check <arquivo>`, rode os dois apps e me diga onde troco o tema pela minha marca.", web: "Cor, fonte e raio vêm do tema: nada de CSS solto nem de `button` ou `input` crus. Confira a tela com `npm exec --offline -- refy-agent check <arquivo>`, rode o app e me diga onde troco o tema pela minha marca.", mobile: "Cor, fonte e raio vêm do tema, nunca de estilo solto. Rode o app e me diga onde troco o tema pela minha marca." },
+  },
+  en: {
+    targetLabel: "Where", targets: { both: "Web and Mobile", web: "Web only", mobile: "Mobile only" },
+    intro: <>Copy the text and paste it into Claude Code, Codex, Cursor or another coding agent, inside the project folder. It installs, applies the theme and builds the first screen. To let the agent find components without guessing, connect the <a href="/para-ias/mcp">MCP</a> or the <a href="/para-ias/plugin">plugin</a> first.</>,
+    after: <>Rather do it by hand? The four steps below are the same ones the agent follows.</>,
+    head: { both: "Set up refy (https://refy.design) in this project, on the web and on mobile.", web: "Set up refy (https://refy.design) in this web project.", mobile: "Set up refy (https://refy.design) in this React Native app." },
+    web: (folder) => `Web: if there is no React 18+ app, create one with \`npm create vite@latest ${folder} -- --template react-ts\`. Install \`@refy-design/web\`, import \`@refy-design/web/tokens.css\` and \`@refy-design/web/fonts.css\` once in the app entry, and wrap the app in \`ThemeProvider\` with \`refySiteTheme\`.`,
+    mobile: "Mobile: if there is no Expo app, create one with `npx create-expo-app`. Run `npx expo install @refy-design/mobile react-native-svg` and wrap the app in `RefyProvider`.",
+    catalog: { both: "Before each screen, look up the refy catalog: through the MCP (https://refy.design/mcp) if it is connected, or with `npm exec --offline -- refy-agent catalog <need>` and `refy-agent component <Name>`. Use only components that exist.", web: "Before each screen, look up the refy catalog: through the MCP (https://refy.design/mcp) if it is connected, or with `npm exec --offline -- refy-agent catalog <need>` and `refy-agent component <Name>`. Use only components that exist.", mobile: "Before each screen, look up the refy catalog through the MCP (https://refy.design/mcp) if it is connected, or at https://refy.design/llms.txt. Use only components that exist in `@refy-design/mobile`." },
+    screen: { both: "Build a sign-in screen (email, password and a Sign in button) with refy components, on the web and on mobile.", web: "Build a sign-in screen (email, password and a Sign in button) with refy components.", mobile: "Build a sign-in screen (email, password and a Sign in button) with refy components." },
+    check: { both: "Color, font and radius come from the theme: no loose CSS and no raw `button` or `input`. Check the web screen with `npm exec --offline -- refy-agent check <file>`, run both apps and tell me where to swap the theme for my brand.", web: "Color, font and radius come from the theme: no loose CSS and no raw `button` or `input`. Check the screen with `npm exec --offline -- refy-agent check <file>`, run the app and tell me where to swap the theme for my brand.", mobile: "Color, font and radius come from the theme, never from loose styles. Run the app and tell me where to swap the theme for my brand." },
+  },
+  es: {
+    targetLabel: "Dónde", targets: { both: "Web y Móvil", web: "Solo Web", mobile: "Solo Móvil" },
+    intro: <>Copia el texto y pégalo en Claude Code, Codex, Cursor u otro agente de código, dentro de la carpeta del proyecto. Instala, aplica el tema y arma la primera pantalla. Para que el agente encuentre los componentes sin adivinar, conecta antes el <a href="/para-ias/mcp">MCP</a> o el <a href="/para-ias/plugin">plugin</a>.</>,
+    after: <>¿Prefieres hacerlo a mano? Los cuatro pasos de abajo son los mismos que sigue el agente.</>,
+    head: { both: "Configura refy (https://refy.design) en este proyecto, en la web y en el móvil.", web: "Configura refy (https://refy.design) en este proyecto web.", mobile: "Configura refy (https://refy.design) en esta app React Native." },
+    web: (folder) => `Web: si no hay una app React 18 o superior, crea una con \`npm create vite@latest ${folder} -- --template react-ts\`. Instala \`@refy-design/web\`, importa una vez en la entrada de la app \`@refy-design/web/tokens.css\` y \`@refy-design/web/fonts.css\` y envuelve la app en \`ThemeProvider\` con \`refySiteTheme\`.`,
+    mobile: "Móvil: si no hay una app Expo, crea una con `npx create-expo-app`. Ejecuta `npx expo install @refy-design/mobile react-native-svg` y envuelve la app en `RefyProvider`.",
+    catalog: { both: "Antes de cada pantalla, consulta el catálogo de refy: por el MCP (https://refy.design/mcp), si está conectado, o con `npm exec --offline -- refy-agent catalog <necesidad>` y `refy-agent component <Nombre>`. Usa solo componentes que existen.", web: "Antes de cada pantalla, consulta el catálogo de refy: por el MCP (https://refy.design/mcp), si está conectado, o con `npm exec --offline -- refy-agent catalog <necesidad>` y `refy-agent component <Nombre>`. Usa solo componentes que existen.", mobile: "Antes de cada pantalla, consulta el catálogo de refy por el MCP (https://refy.design/mcp), si está conectado, o en https://refy.design/llms.txt. Usa solo componentes que existen en `@refy-design/mobile`." },
+    screen: { both: "Arma una pantalla de acceso (correo, contraseña y botón Entrar) con componentes de refy, en la web y en el móvil.", web: "Arma una pantalla de acceso (correo, contraseña y botón Entrar) con componentes de refy.", mobile: "Arma una pantalla de acceso (correo, contraseña y botón Entrar) con componentes de refy." },
+    check: { both: "Color, fuente y radio vienen del tema: nada de CSS suelto ni de `button` o `input` crudos. Revisa la pantalla web con `npm exec --offline -- refy-agent check <archivo>`, ejecuta las dos apps y dime dónde cambio el tema por mi marca.", web: "Color, fuente y radio vienen del tema: nada de CSS suelto ni de `button` o `input` crudos. Revisa la pantalla con `npm exec --offline -- refy-agent check <archivo>`, ejecuta la app y dime dónde cambio el tema por mi marca.", mobile: "Color, fuente y radio vienen del tema, nunca de estilos sueltos. Ejecuta la app y dime dónde cambio el tema por mi marca." },
+  },
+};
+
+export function agentPrompt(locale: Locale, target: AgentTarget, folder: string): string {
+  const text = agentText[locale];
+  const setup = target === "both" ? [text.web(folder), text.mobile] : target === "web" ? [text.web(folder)] : [text.mobile];
+  const steps = [...setup, text.catalog[target], text.screen[target], text.check[target]];
+  return `${text.head[target]}\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}`;
+}
+
+function AgentPrompt({ locale, folder }: { locale: Locale; folder: string }) {
+  const [target, setTarget] = useState<AgentTarget>("both");
+  const text = agentText[locale];
+  const targets: AgentTarget[] = ["both", "web", "mobile"];
+  return (
+    <>
+      <p>{text.intro}</p>
+      {!renderBothPlatforms && (
+        <Segmented label={text.targetLabel} value={target} onChange={(value) => setTarget(value as AgentTarget)} options={targets.map((value) => ({ value, label: text.targets[value] }))} />
+      )}
+      <CodeBlock label="Prompt" code={agentPrompt(locale, target, folder)} wrap />
+      <p>{text.after}</p>
+    </>
+  );
+}
+
 interface StartText {
   label: string; description: string;
-  sections: Record<"projeto" | "instalar" | "estilos" | "tela" | "depois", string>;
+  sections: Record<"agente" | "projeto" | "instalar" | "estilos" | "tela" | "depois", string>;
   project: ReactNode; install: ReactNode; styles: ReactNode; screen: ReactNode; run: ReactNode;
   folder: string; button: string;
   next: Array<[string, string, string]>;
 }
 const startText: Record<Locale, StartText> = {
   pt: {
-    label: "Primeiros passos", description: "Do projeto vazio à primeira tela com o refy, em quatro passos.",
-    sections: { projeto: "1. Projeto", instalar: "2. Instalar", estilos: "3. Estilos", tela: "4. Primeira tela", depois: "Depois" },
+    label: "Primeiros passos", description: "Do projeto vazio à primeira tela com o refy: cole um prompt no seu agente de código ou siga quatro passos.",
+    sections: { agente: "Com o seu agente", projeto: "1. Projeto", instalar: "2. Instalar", estilos: "3. Estilos", tela: "4. Primeira tela", depois: "Depois" },
     project: <>O refy roda em app React 18 ou mais: Vite, Next.js ou outro. Sem projeto ainda, crie um com o Vite:</>,
     install: <>Para app React Native, o pacote é outro: veja a aba Mobile da <a href="/docs/instalacao">Instalação</a>.</>,
     styles: <>Importe os tokens e as fontes uma vez, no arquivo de entrada (<code>src/main.tsx</code> no Vite):</>,
@@ -171,8 +248,8 @@ const startText: Record<Locale, StartText> = {
     ],
   },
   en: {
-    label: "Quick start", description: "From an empty project to your first refy screen, in four steps.",
-    sections: { projeto: "1. Project", instalar: "2. Install", estilos: "3. Styles", tela: "4. First screen", depois: "Next" },
+    label: "Quick start", description: "From an empty project to your first refy screen: paste one prompt into your coding agent or follow four steps.",
+    sections: { agente: "With your agent", projeto: "1. Project", instalar: "2. Install", estilos: "3. Styles", tela: "4. First screen", depois: "Next" },
     project: <>refy runs in any React 18+ app: Vite, Next.js or another. No project yet? Create one with Vite:</>,
     install: <>For a React Native app the package is a different one: see the Mobile tab in <a href="/docs/instalacao">Installation</a>.</>,
     styles: <>Import the tokens and fonts once, in the entry file (<code>src/main.tsx</code> in Vite):</>,
@@ -187,8 +264,8 @@ const startText: Record<Locale, StartText> = {
     ],
   },
   es: {
-    label: "Primeros pasos", description: "Del proyecto vacío a la primera pantalla con refy, en cuatro pasos.",
-    sections: { projeto: "1. Proyecto", instalar: "2. Instalar", estilos: "3. Estilos", tela: "4. Primera pantalla", depois: "Después" },
+    label: "Primeros pasos", description: "Del proyecto vacío a la primera pantalla con refy: pega un prompt en tu agente de código o sigue cuatro pasos.",
+    sections: { agente: "Con tu agente", projeto: "1. Proyecto", instalar: "2. Instalar", estilos: "3. Estilos", tela: "4. Primera pantalla", depois: "Después" },
     project: <>refy funciona en cualquier app React 18 o superior: Vite, Next.js u otra. ¿Todavía sin proyecto? Crea uno con Vite:</>,
     install: <>Para una app React Native el paquete es otro: mira la pestaña Móvil de <a href="/docs/instalacao">Instalación</a>.</>,
     styles: <>Importa los tokens y las fuentes una vez, en el archivo de entrada (<code>src/main.tsx</code> en Vite):</>,
@@ -210,6 +287,10 @@ function startPage(locale: Locale): DocPage {
     label: text.label, group: "start", description: text.description,
     sections: Object.entries(text.sections),
     body: (<>
+      <section id="agente">
+        <h2>{text.sections.agente}</h2>
+        <AgentPrompt locale={locale} folder={text.folder} />
+      </section>
       <section id="projeto">
         <h2>{text.sections.projeto}</h2>
         <p>{text.project}</p>
@@ -432,7 +513,7 @@ const a2uiText: Record<Locale, A2uiText> = {
     description: "O agente manda mensagens A2UI e o app desenha a tela com os componentes e o tema do refy, na web e no React Native.",
     sections: { "o-que-e": "O que é", instalar: "Instalar", web: "Web", mobile: "Mobile", servidor: "Validar no servidor", regras: "Regras", requisitos: "Requisitos" },
     what: <><code>@refy-design/a2ui</code> é um catálogo <a href="https://a2ui.org">A2UI</a> 1.0. O agente descreve a tela em mensagens A2UI; o app desenha cada peça com o componente do refy e o tema que ele já usa. Id do catálogo: <code>{a2uiCatalogId}</code>.</>,
-    pieces: <>{a2uiPieces.length} peças, com os esquemas do catálogo básico v1 do A2UI: {a2uiPieces.join(", ")}. As mesmas mensagens desenham as mesmas peças na web e no mobile.</>,
+    pieces: <>{a2uiPieces.length} peças, com os esquemas do catálogo básico v1 do A2UI: {a2uiPieces.join(", ")}. As mesmas mensagens desenham as mesmas peças na web e no mobile. Para ver as peças em uso, abra o <a href="/para-ias/a2ui">Playground A2UI</a>.</>,
     experimental: <>Experimental (0.x): as bibliotecas do A2UI estão fixas na 0.15.0 e a API pode mudar entre versões menores.</>,
     web: "Web", native: "React Native (Expo)",
     peers: <>Cada plataforma instala só o próprio renderizador: <code>@a2ui/react</code> e <code>react-dom</code> são dependências opcionais, e o app React Native não as recebe.</>,
@@ -455,7 +536,7 @@ const a2uiText: Record<Locale, A2uiText> = {
     description: "The agent sends A2UI messages and the app draws the screen with refy's components and theme, on the web and in React Native.",
     sections: { "o-que-e": "What it is", instalar: "Install", web: "Web", mobile: "Mobile", servidor: "Validate on the server", regras: "Rules", requisitos: "Requirements" },
     what: <><code>@refy-design/a2ui</code> is an <a href="https://a2ui.org">A2UI</a> 1.0 catalog. The agent describes the screen in A2UI messages; the app draws each piece with the refy component and the theme it already uses. Catalog id: <code>{a2uiCatalogId}</code>.</>,
-    pieces: <>{a2uiPieces.length} pieces, with the A2UI basic catalog v1 schemas: {a2uiPieces.join(", ")}. The same messages draw the same pieces on the web and on mobile.</>,
+    pieces: <>{a2uiPieces.length} pieces, with the A2UI basic catalog v1 schemas: {a2uiPieces.join(", ")}. The same messages draw the same pieces on the web and on mobile. To see the pieces in use, open the <a href="/para-ias/a2ui">A2UI playground</a>.</>,
     experimental: <>Experimental (0.x): the A2UI libraries are pinned at 0.15.0 and the API may change between minor versions.</>,
     web: "Web", native: "React Native (Expo)",
     peers: <>Each platform installs only its own renderer: <code>@a2ui/react</code> and <code>react-dom</code> are optional peers, so a React Native app does not get them.</>,
@@ -478,7 +559,7 @@ const a2uiText: Record<Locale, A2uiText> = {
     description: "El agente envía mensajes A2UI y la app dibuja la pantalla con los componentes y el tema de refy, en la web y en React Native.",
     sections: { "o-que-e": "Qué es", instalar: "Instalar", web: "Web", mobile: "Móvil", servidor: "Validar en el servidor", regras: "Reglas", requisitos: "Requisitos" },
     what: <><code>@refy-design/a2ui</code> es un catálogo <a href="https://a2ui.org">A2UI</a> 1.0. El agente describe la pantalla en mensajes A2UI; la app dibuja cada pieza con el componente de refy y el tema que ya usa. Id del catálogo: <code>{a2uiCatalogId}</code>.</>,
-    pieces: <>{a2uiPieces.length} piezas, con los esquemas del catálogo básico v1 de A2UI: {a2uiPieces.join(", ")}. Los mismos mensajes dibujan las mismas piezas en la web y en el móvil.</>,
+    pieces: <>{a2uiPieces.length} piezas, con los esquemas del catálogo básico v1 de A2UI: {a2uiPieces.join(", ")}. Los mismos mensajes dibujan las mismas piezas en la web y en el móvil. Para ver las piezas en uso, abre el <a href="/para-ias/a2ui">Playground A2UI</a>.</>,
     experimental: <>Experimental (0.x): las bibliotecas de A2UI están fijadas en 0.15.0 y la API puede cambiar entre versiones menores.</>,
     web: "Web", native: "React Native (Expo)",
     peers: <>Cada plataforma instala solo su propio renderizador: <code>@a2ui/react</code> y <code>react-dom</code> son dependencias opcionales, y la app React Native no las recibe.</>,
@@ -587,7 +668,7 @@ const pt: Record<DocTopic, DocPage> = {
       </section>
       <section id="requisitos">
         <h2>Requisitos</h2>
-        <p><code>react</code> 19.1 ou mais, <code>react-native</code> 0.76 ou mais e <code>react-native-svg</code> 15 ou mais.</p>
+        <p><code>react</code> 19.1 ou mais, <code>react-native</code> 0.76 ou mais e <code>react-native-svg</code> 15 ou mais. O <code>@shopify/react-native-skia</code> é opcional: só o vidro de verdade do tema Vidro precisa dele.</p>
       </section>
       </>}
     />,
@@ -595,7 +676,7 @@ const pt: Record<DocTopic, DocPage> = {
   "tema-por-arquivo": {
     label: "Tema por arquivo", group: "use",
     description: "Um JSON define cor, fonte, raio e densidade. Troque o arquivo e a interface toda muda.",
-    sections: [["arquivo", "O arquivo"], ["aplicar", "Aplicar"], ["modos", "Claro e escuro"]],
+    sections: [["arquivo", "O arquivo"], ["aplicar", "Aplicar"], ["modos", "Claro e escuro"], ["vidro", "Vidro"]],
     body: (<>
       <section id="arquivo">
         <h2>O arquivo</h2>
@@ -610,6 +691,12 @@ const pt: Record<DocTopic, DocPage> = {
       <section id="modos">
         <h2>Claro e escuro</h2>
         <p><code>modes.dark</code> só troca o que muda no escuro. A geometria fica igual nos dois modos.</p>
+      </section>
+      <section id="vidro">
+        <h2>Vidro</h2>
+        <p><code>"material": "glass"</code> faz Button, Card, Segmented, Switch, Checkbox, Slider, Input, Modal, Menu, Popover, Toast e Accordion desenharem vidro líquido: dobram a página atrás deles, incham no toque, a seleção do Segmented viaja como lente e o botão do Switch se arrasta e o vidro do botão que abre um Menu ou um Popover cresce até virar o painel. Os campos (Input, Select, Multiselect, Combobox, PhoneInput e Textarea) e o Chip de filtro usam o mesmo vidro. O tema Vidro do refy já vem assim. O motor é o do Liquid Glass UI (MIT) e só é baixado quando um tema de vidro monta um desses componentes. Sem WebGL2 vale o CSS do tema.</p>
+        <p>No Mobile o mesmo tema desenha vidro fosco. Para o vidro que dobra a tela, instale o <code>@shopify/react-native-skia</code> e envolva a tela em <code>GlassBackdrop</code>, de <code>@refy-design/mobile/glass</code>.</p>
+        <CodeBlock label="vidro.json" language="json" code={glassFile} />
       </section>
     </>),
   },
@@ -672,7 +759,7 @@ const en: Record<DocTopic, DocPage> = {
       </section>
       <section id="requisitos">
         <h2>Requirements</h2>
-        <p><code>react</code> 19.1 or later, <code>react-native</code> 0.76 or later and <code>react-native-svg</code> 15 or later.</p>
+        <p><code>react</code> 19.1 or later, <code>react-native</code> 0.76 or later and <code>react-native-svg</code> 15 or later. <code>@shopify/react-native-skia</code> is optional: only the real glass of the Vidro theme needs it.</p>
       </section>
       </>}
     />,
@@ -680,7 +767,7 @@ const en: Record<DocTopic, DocPage> = {
   "tema-por-arquivo": {
     label: "Theme from a file", group: "use",
     description: "One JSON sets color, font, radius and density. Swap the file and the whole interface changes.",
-    sections: [["arquivo", "The file"], ["aplicar", "Apply"], ["modos", "Light and dark"]],
+    sections: [["arquivo", "The file"], ["aplicar", "Apply"], ["modos", "Light and dark"], ["vidro", "Glass"]],
     body: (<>
       <section id="arquivo">
         <h2>The file</h2>
@@ -695,6 +782,12 @@ const en: Record<DocTopic, DocPage> = {
       <section id="modos">
         <h2>Light and dark</h2>
         <p><code>modes.dark</code> only swaps what changes in dark mode. Geometry stays the same in both modes.</p>
+      </section>
+      <section id="vidro">
+        <h2>Glass</h2>
+        <p><code>"material": "glass"</code> makes Button, Card, Segmented, Switch, Checkbox, Slider, Input, Modal, Menu, Popover, Toast and Accordion draw liquid glass: they bend the page behind them, swell under a press, the Segmented selection travels as a lens and the Switch knob can be dragged and the glass of the button that opens a Menu or a Popover grows into the panel. The fields (Input, Select, Multiselect, Combobox, PhoneInput and Textarea) and the filter Chip use the same glass. refy's Vidro theme ships this way. The engine is Liquid Glass UI (MIT) and loads only when a glass theme mounts one of these components. Without WebGL2 the theme's CSS stays.</p>
+        <p>On Mobile the same theme draws frosted glass. For glass that bends the screen, install <code>@shopify/react-native-skia</code> and wrap the screen in <code>GlassBackdrop</code>, from <code>@refy-design/mobile/glass</code>.</p>
+        <CodeBlock label="glass.json" language="json" code={glassFile} />
       </section>
     </>),
   },
@@ -757,7 +850,7 @@ const es: Record<DocTopic, DocPage> = {
       </section>
       <section id="requisitos">
         <h2>Requisitos</h2>
-        <p><code>react</code> 19.1 o superior, <code>react-native</code> 0.76 o superior y <code>react-native-svg</code> 15 o superior.</p>
+        <p><code>react</code> 19.1 o superior, <code>react-native</code> 0.76 o superior y <code>react-native-svg</code> 15 o superior. <code>@shopify/react-native-skia</code> es opcional: solo el vidrio real del tema Vidro lo necesita.</p>
       </section>
       </>}
     />,
@@ -765,7 +858,7 @@ const es: Record<DocTopic, DocPage> = {
   "tema-por-arquivo": {
     label: "Tema por archivo", group: "use",
     description: "Un JSON define color, fuente, radio y densidad. Cambia el archivo y cambia toda la interfaz.",
-    sections: [["arquivo", "El archivo"], ["aplicar", "Aplicar"], ["modos", "Claro y oscuro"]],
+    sections: [["arquivo", "El archivo"], ["aplicar", "Aplicar"], ["modos", "Claro y oscuro"], ["vidro", "Vidrio"]],
     body: (<>
       <section id="arquivo">
         <h2>El archivo</h2>
@@ -780,6 +873,12 @@ const es: Record<DocTopic, DocPage> = {
       <section id="modos">
         <h2>Claro y oscuro</h2>
         <p><code>modes.dark</code> solo cambia lo que cambia en oscuro. La geometría queda igual en los dos modos.</p>
+      </section>
+      <section id="vidro">
+        <h2>Vidrio</h2>
+        <p><code>"material": "glass"</code> hace que Button, Card, Segmented, Switch, Checkbox, Slider, Input, Modal, Menu, Popover, Toast y Accordion dibujen vidrio líquido: curvan la página detrás de ellos, se hinchan al tocarlos, la selección de Segmented viaja como una lente y el botón de Switch se arrastra y el vidrio del botón que abre un Menu o un Popover crece hasta volverse el panel. Los campos (Input, Select, Multiselect, Combobox, PhoneInput y Textarea) y el Chip de filtro usan el mismo vidrio. El tema Vidro de refy ya viene así. El motor es el de Liquid Glass UI (MIT) y solo se descarga cuando un tema de vidrio monta uno de estos componentes. Sin WebGL2 queda el CSS del tema.</p>
+        <p>En Mobile el mismo tema dibuja vidrio esmerilado. Para el vidrio que curva la pantalla, instala <code>@shopify/react-native-skia</code> y envuelve la pantalla en <code>GlassBackdrop</code>, de <code>@refy-design/mobile/glass</code>.</p>
+        <CodeBlock label="vidrio.json" language="json" code={glassFile} />
       </section>
     </>),
   },
@@ -805,6 +904,27 @@ const es: Record<DocTopic, DocPage> = {
 
 export const localizedDocPages: Record<Locale, Record<DocTopic, DocPage>> = { pt, en, es };
 export const docGroupLabel = (locale: Locale, group: DocGroup) => groupLabels[locale][group];
+
+// Uma barra lateral só para Docs e Para IAs: quem chega por qualquer uma vê o mesmo mapa. As páginas
+// de Para IAs moram em SiteAI, que importa este arquivo; por isso entram por registro, não por import.
+let aiNavFor: ((locale: Locale) => GuideLink[]) | null = null;
+export const registerAiNav = (links: (locale: Locale) => GuideLink[]) => { aiNavFor = links; };
+export function siteNavGroups(locale: Locale): Array<{ title: string; items: GuideLink[] }> {
+  const pages = localizedDocPages[locale];
+  const link = (id: DocTopic) => ({ href: docHref(id), label: pages[id].label });
+  const aiDocs = docTopics.filter((id) => pages[id].group === "ai").map(link);
+  const aiPages = aiNavFor?.(locale) ?? [{ href: "/para-ias", label: docsText[locale].ai }];
+  // A2UI das Docs (instalar e usar) fica logo antes do Playground A2UI, que é a página de testar.
+  const playground = aiPages.findIndex((item) => item.href === "/para-ias/a2ui");
+  const aiItems = playground < 0 ? [...aiPages, ...aiDocs] : [...aiPages.slice(0, playground), ...aiDocs, ...aiPages.slice(playground)];
+  return [
+    ...(["start", "use", "ref"] as const).map((group) => ({
+      title: docGroupLabel(locale, group),
+      items: docTopics.filter((id) => pages[id].group === group).map(link),
+    })),
+    { title: docGroupLabel(locale, "ai"), items: aiItems },
+  ];
+}
 export const docTopics = Object.keys(pt) as DocTopic[];
 export const docHref = (topic: DocTopic) => `/docs/${topic}`;
 const docsText = {
@@ -893,17 +1013,7 @@ export function DocsPage({ topic, onLink }: { topic: DocTopic; onLink: (href: st
       title={text.title}
       navLabel={text.pages}
       activeHref={docHref(topic)}
-      groups={[
-        ...(["start", "use", "ref"] as const).map((group) => ({
-          title: docGroupLabel(locale, group),
-          items: docTopics.filter((id) => pages[id].group === group).map((id) => ({ href: docHref(id), label: pages[id].label })),
-        })),
-        // MCP, plugin e CLI moram em Para IAs; aqui fica o caminho até lá e as páginas de IA das Docs (A2UI).
-        { title: docGroupLabel(locale, "ai"), items: [
-          { href: "/para-ias", label: text.ai },
-          ...docTopics.filter((id) => pages[id].group === "ai").map((id) => ({ href: docHref(id), label: pages[id].label })),
-        ] },
-      ]}
+      groups={siteNavGroups(locale)}
       page={page}
       eyebrow={`${text.title} / ${docGroupLabel(locale, page.group)}`}
       previous={at(docTopics[index - 1])}

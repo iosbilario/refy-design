@@ -29,7 +29,7 @@ const rpc = async (method, params = {}, id = 1) => (await (await post({ jsonrpc:
 test("HTTP: initialize, notificação com 202, GET com 405 e CORS aberto", async () => {
   const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "teste", version: "1" } });
   assert.equal(init.result.serverInfo.version, catalog.packageVersion);
-  assert.match(init.result.instructions, /servidor remoto/);
+  assert.match(init.result.instructions, /remote server/);
   const note = await post({ jsonrpc: "2.0", method: "notifications/initialized" });
   assert.equal(note.status, 202);
   const get = await handleMcpRequest(new Request("https://refy.design/mcp"));

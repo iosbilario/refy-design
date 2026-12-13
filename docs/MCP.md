@@ -2,9 +2,14 @@
 
 O pacote `@refy-design/web` traz um servidor MCP (`refy-mcp`) que expõe o catálogo, a API dos componentes, a validação de uso e a geração de tema para qualquer agente compatível com o Model Context Protocol. Ele lê só o que vem no pacote instalado e o que o agente manda na chamada: não escreve no projeto e não chama modelo de IA. Fora o `npx -y` quando o pacote não está instalado, só `refy_theme_extract` com `url` acessa a rede, e só o endereço público que a pessoa passou.
 
-## Conector no Claude
+## Nas lojas do Claude e do ChatGPT
 
-O servidor remoto `https://refy.design/mcp` está no diretório de conectores do Claude com o nome **Refy Design**. No Claude, em Configurações, Conectores, procure Refy Design e adicione: sem conta e sem chave. A configuração manual continua valendo: adicione um conector personalizado com o mesmo endereço e sem autenticação.
+O servidor remoto `https://refy.design/mcp` está nas lojas oficiais, sem conta e sem chave:
+
+- Claude: [refy no diretório de conectores](https://claude.ai/directory/refy-design). Abra e clique em Conectar.
+- ChatGPT (e Codex): [refy nos plugins do ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af4e5a94ea481919e41373eec640825). Abra e adicione.
+
+No Claude, a configuração manual continua valendo: adicione um conector personalizado com o mesmo endereço e sem autenticação.
 
 ## Plugin para Claude e Codex
 
@@ -40,13 +45,13 @@ claude mcp add refy -- npx --no-install refy-mcp
 Sem o pacote no projeto, o npx baixa a versão indicada. Fixe a mesma versão que o projeto usa, para o catálogo e a validação baterem com ela:
 
 ```bash
-claude mcp add refy -- npx -y -p @refy-design/web@1.12.0 refy-mcp
+claude mcp add refy -- npx -y -p @refy-design/web@1.13.0 refy-mcp
 ```
 
 Codex, no terminal:
 
 ```bash
-codex mcp add refy -- npx -y -p @refy-design/web@1.12.0 refy-mcp
+codex mcp add refy -- npx -y -p @refy-design/web@1.13.0 refy-mcp
 ```
 
 Ou em `~/.codex/config.toml`:
@@ -54,7 +59,7 @@ Ou em `~/.codex/config.toml`:
 ```toml
 [mcp_servers.refy]
 command = "npx"
-args = ["-y", "-p", "@refy-design/web@1.12.0", "refy-mcp"]
+args = ["-y", "-p", "@refy-design/web@1.13.0", "refy-mcp"]
 ```
 
 Kiro (`.kiro/settings/mcp.json` no projeto ou `~/.kiro/settings/mcp.json`), Cursor (`.cursor/mcp.json`), Windsurf e outros clientes que leem `mcpServers`:
@@ -62,7 +67,7 @@ Kiro (`.kiro/settings/mcp.json` no projeto ou `~/.kiro/settings/mcp.json`), Curs
 ```json
 {
   "mcpServers": {
-    "refy": { "command": "npx", "args": ["-y", "-p", "@refy-design/web@1.12.0", "refy-mcp"] }
+    "refy": { "command": "npx", "args": ["-y", "-p", "@refy-design/web@1.13.0", "refy-mcp"] }
   }
 }
 ```
@@ -72,7 +77,7 @@ VS Code usa a chave `servers`, em `.vscode/mcp.json`:
 ```json
 {
   "servers": {
-    "refy": { "type": "stdio", "command": "npx", "args": ["-y", "-p", "@refy-design/web@1.12.0", "refy-mcp"] }
+    "refy": { "type": "stdio", "command": "npx", "args": ["-y", "-p", "@refy-design/web@1.13.0", "refy-mcp"] }
   }
 }
 ```
@@ -94,7 +99,7 @@ O servidor fala por stdio. `REFY_MCP_PROJECT` muda a pasta que `refy_validate` l
 
 Toda ferramenta é só de leitura e diz isso em `annotations` (`readOnlyHint: true`, `destructiveHint: false`); só `refy_theme_extract` sai para a rede (`openWorldHint: true`). Se o cliente ainda pedir aprovação, a regra é dele.
 
-Toda resposta traz `packageVersion`, a versão do catálogo que respondeu. No servidor local ela é a versão instalada. No remoto (`https://refy.design/mcp`), a resposta traz também `publishedVersion`, o `latest` do npm, e `warnings` quando o catálogo ainda não está publicado. O remoto carrega a versão atual e a anterior: passe `version` (ex.: `"1.11.0"`) para ler a API que o projeto instala. Versão que o servidor não tem volta como erro com a lista das disponíveis.
+Toda resposta traz `packageVersion`, a versão do catálogo que respondeu. No servidor local ela é a versão instalada. No remoto (`https://refy.design/mcp`), a resposta traz também `publishedVersion`, o `latest` do npm, e `warnings` quando o catálogo ainda não está publicado. O remoto carrega a versão atual e a anterior: passe `version` (ex.: `"1.12.0"`) para ler a API que o projeto instala. Versão que o servidor não tem volta como erro com a lista das disponíveis.
 
 Recursos: `refy://instructions`, `refy://control-choices`, `refy://theme-probe`, `refy://catalog` e `refy://component/{name}`.
 

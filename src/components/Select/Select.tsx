@@ -3,6 +3,7 @@ import field from "../Input/Field.module.css";
 import { forwardRef, useId } from "react";
 import type { SelectHTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 import styles from "./Select.module.css";
 
 /** Props for the Select field. */
@@ -34,6 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ) {
     const generatedId = useId();
     const fieldId = id ?? generatedId;
+    const glassHost = useGlassHost();
     const helpId = error || hint ? `${fieldId}-help` : undefined;
     return (
       <div className={cn(styles.field, block && styles.block, className)}>
@@ -43,6 +45,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </label>
         )}
         <div
+          {...glassHost}
           data-refy-field=""
           className={cn(
             field.surface,
@@ -51,6 +54,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             disabled && field.disabled,
           )}
         >
+          <GlassFill kind="field" />
           <select
             ref={ref}
             id={fieldId}

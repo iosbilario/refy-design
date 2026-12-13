@@ -90,9 +90,9 @@
   max-width: 100%;
 }
 
-.access { width:100%; max-width:400px; margin:0 auto; display:grid; gap:var(--space-5); padding-block:var(--space-6); min-width:0; }
+.access { width:100%; max-width:400px; margin:0 auto; display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-5); padding-block:var(--space-6); min-width:0; }
 .access h1 { font:var(--weight-semi) var(--text-h2)/1.2 var(--font-heading); margin:0 0 var(--space-2); color:var(--ink-1); text-wrap:balance; }
-.access .form { max-width:none; }
+.access .form { max-width:none; min-width:0; grid-template-columns:minmax(0, 1fr); }
 .access > p:last-child { line-height:1.6; }
 
 .chartHeader > :last-child { flex:0 1 200px; min-width:160px; max-width:100%; }
@@ -123,7 +123,7 @@
 .projects { display:grid; gap:var(--space-4); }
 .projectsHeader { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .projectsHeader h3 { margin:0; color:var(--ink-1); font:var(--weight-semi) var(--text-md)/1.3 var(--font-heading); }
-.libraryControls { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr) auto; align-items:end; gap:var(--space-3); }
+.libraryControls { display:grid; grid-template-columns:minmax(0, 2fr) minmax(max-content, 1fr) auto; align-items:end; gap:var(--space-3); }
 .libraryList { --item-media-size: 40px; display:grid; gap:var(--space-2); }
 .iconTile { display:grid; place-items:center; width:100%; height:100%; border-radius:var(--radius-md); background:var(--primary-soft); color:var(--primary-ink); }
 .iconTile > svg { width:20px; height:20px; }

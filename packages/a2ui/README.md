@@ -5,6 +5,7 @@ Refy components as an [A2UI](https://a2ui.org) 1.0 catalog. An agent sends A2UI 
 - Catalog id: `https://refy.design/a2ui/v1`
 - 12 components: Text, Image, Row, Column, List, Card, Divider, Button, TextField, CheckBox, ChoicePicker, Slider. They use the A2UI basic catalog v1 schemas.
 - Web (React 19, `@refy-design/web`) and React Native (`@refy-design/mobile`): the same messages draw the same 12 components on both.
+- Playground: [refy.design/en/for-ai/a2ui](https://refy.design/en/for-ai/a2ui) plays recorded scenarios, redraws edited messages and builds an instruction for any AI.
 - Experimental (0.x): the A2UI libraries are pinned at 0.15.0 and the API may change between minor versions.
 
 ## Install

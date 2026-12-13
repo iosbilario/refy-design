@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import styles from "./Toast.module.css";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 
 import { useComponentMessages } from "../../lib/locale";
 import * as enMessages from "../../lib/messages/en";
@@ -76,6 +77,7 @@ export function Toast({
 }: ToastProps) {
   const common = useComponentMessages("common", enMessages.common);
   const nodeRef = useRef<HTMLDivElement>(null);
+  const glassHost = useGlassHost();
   const previousFocus = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const node = nodeRef.current;
@@ -150,6 +152,7 @@ export function Toast({
   return (
     <div
       ref={nodeRef}
+      {...glassHost}
       className={styles.toast}
       data-motion-state={closing ? "closing" : "open"}
       inert={inertAttribute(closing)}
@@ -172,6 +175,7 @@ export function Toast({
           setPaused(event.currentTarget.matches(":hover"));
       }}
     >
+      <GlassFill kind="toast" />
       {tone !== "default" && (
         <span className={cn(styles.icon, styles[tone])}>{ICONS[tone]}</span>
       )}

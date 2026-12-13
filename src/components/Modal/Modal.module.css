@@ -76,3 +76,11 @@
 .modal[data-motion-state="closing"] { animation: modalOut var(--motion-orientation-exit-duration) var(--motion-ease-exit) both; }
 @keyframes scrimOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes modalOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: var(--dialog-enter-transform, translateY(8px) scale(0.99)); } }
+
+/* Material vidro: a borda e a sombra do painel são desenhadas fora da caixa; o corpo continua rolando sozinho. */
+.modal[data-glass-host] { overflow: visible; --glass-tint: var(--surface); }
+/* O vidro mostra a página como ela é: o véu não desfoca, e cabeçalho e rodapé não têm fundo nem linha. */
+.scrim[data-glass-skip] { backdrop-filter: none; }
+.modal[data-glass-host] .header { border-bottom: 0; padding-bottom: 4px; }
+.modal[data-glass-host] .body { padding-top: 4px; padding-bottom: 8px; }
+.modal[data-glass-host] .footer { border-top: 0; background: transparent; }

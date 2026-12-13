@@ -2,6 +2,7 @@ import type { CardCoreProps, CardHeaderCoreProps } from "../../contracts/card";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import styles from "./Card.module.css";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 
 export type CardTone = "default" | "inverted";
 
@@ -43,8 +44,10 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
+  const glass = useGlassHost();
   return (
     <div
+      {...glass}
       className={cn(
         styles.card,
         styles[`e${elevation}`],
@@ -54,6 +57,7 @@ export function Card({
       )}
       {...rest}
     >
+      <GlassFill kind="surface" tinted={tone === "inverted"} />
       {children}
     </div>
   );

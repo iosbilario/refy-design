@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Tooltip } from "../Tooltip";
 import styles from "./Segmented.module.css";
+import { GlassLens, useGlassHost } from "../../material/Glass";
+import { useMaterial } from "../../lib/themeScope";
 
 export interface SegmentedOption {
   value: string;
@@ -54,6 +56,9 @@ export function Segmented({
   const current = value !== undefined ? value : internal;
 
   const rootRef = useRef<HTMLDivElement>(null);
+  // No material vidro a seleção viaja como lente, e o indicador deslizante dá lugar a ela.
+  const glass = useMaterial() === "glass";
+  const glassHost = useGlassHost();
   const [indicator, setIndicator] = useState({ x: 0, width: 0 });
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -112,6 +117,7 @@ export function Segmented({
   return (
     <div
       ref={rootRef}
+      {...glassHost}
       role="radiogroup"
       aria-label={label}
       className={cn(
@@ -123,7 +129,8 @@ export function Segmented({
       )}
       onKeyDown={onKeyDown}
     >
-      {sliding && (
+      {glass && <GlassLens value={current ?? null} disabled={disabled} />}
+      {sliding && !glass && (
         <span
           className={styles.indicator}
           style={{
@@ -150,9 +157,12 @@ export function Segmented({
             className={cn(styles.segment, isActive && styles.active)}
             onClick={() => select(option.value)}
           >
+            {glass && isActive && <span aria-hidden="true" data-glass-highlight="" className={styles.glassHighlight} />}
             {option.icon && <span className={styles.icon}>{option.icon}</span>}
             {compact ? (
               <span className={styles.srOnly}>{option.label}</span>
+            ) : glass ? (
+              <span className={styles.glassLabel}>{option.label}</span>
             ) : (
               option.label
             )}

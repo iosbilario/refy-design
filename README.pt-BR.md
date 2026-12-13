@@ -21,6 +21,7 @@
 - [Playground](https://refy.design/playground): escolha um tema, mude cores, fontes, formas e movimento, e exporte.
 - [Templates](https://refy.design/templates): telas inteiras por finalidade, rodando com o refy.
 - [Servidor MCP](docs/MCP.md) para Claude Code, Codex, Kiro e VS Code.
+- Nas lojas oficiais: [refy no diretório do Claude](https://claude.ai/directory/refy-design) e [refy nos plugins do ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af4e5a94ea481919e41373eec640825), sem instalar nada.
 - [Changelog](CHANGELOG.md) · [Roadmap](docs/pt-BR/ROADMAP.md)
 
 ## Quando usar o refy

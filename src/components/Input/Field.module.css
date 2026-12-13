@@ -55,8 +55,9 @@
   padding: var(--space-1);
   border-top: var(--field-border-width, 1px) solid
     var(--border-soft, var(--border));
-  border-radius: 0 0 var(--field-radius, var(--radius-default))
-    var(--field-radius, var(--radius-default));
+  /* Com raio de pílula (Vidro, 9999px) a lista rolável recortava as opções numa elipse. */
+  border-radius: 0 0 min(var(--field-radius, var(--radius-default)), var(--radius-lg, 16px))
+    min(var(--field-radius, var(--radius-default)), var(--radius-lg, 16px));
 }
 
 /* Campo e lista sobreposta se unem pelo mesmo contorno, sem foco duplicado. */
@@ -80,7 +81,7 @@
   background: var(--surface);
   border: var(--field-border-width, 1px) var(--control-border-style, solid)
     var(--primary);
-  border-radius: var(--field-radius, var(--radius-default));
+  border-radius: min(var(--field-radius, var(--radius-default)), var(--radius-lg, 16px));
   outline: none;
   box-shadow: none;
   max-height: 320px;
@@ -99,4 +100,19 @@
 .surface.connected.error:has([data-ds-floating]),
 .surface.error .connectedOptions {
   border-color: var(--critical);
+}
+
+/* Vidro: o motor apaga borda e sombra do campo e pinta a lente por cima do fundo. O erro e a lista
+   aberta dentro do campo precisam continuar visíveis, então vêm num anel acima da lente. */
+.surface[data-glass-ready].error::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--critical);
+  pointer-events: none;
+}
+/* Lista em linha abre dentro do campo: pílula alta vira oval, então o raio para no cartão. */
+.surface[data-glass-host]:has(> .options) {
+  border-radius: min(var(--field-radius, var(--radius-default)), var(--radius-lg, 16px));
 }

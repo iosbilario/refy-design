@@ -303,6 +303,8 @@ export function resolveTheme(config: PlaygroundConfig): RefyTheme {
   const custom = customTheme(config);
   return {
     name: config.customTheme ? custom.name : (base?.name ?? config.skin),
+    // Sem o material, escolher o Vidro no site e no Playground trocava as cores e deixava tudo liso.
+    ...(base?.material ? { material: base.material } : {}),
     tokens: {
       ...base?.tokens,
       // A theme file's own fonts win while the user keeps the theme's preset font set.

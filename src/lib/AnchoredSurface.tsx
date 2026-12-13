@@ -2,6 +2,8 @@
 import { inertAttribute } from "./inertAttribute";
 import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes } from "react";
+import { GlassFill, GlassPopupFill, useGlassHost } from "../material/Glass";
+import type { GlassPopup } from "../material/liquidGlass/glass-popup";
 
 import { usePresence } from "./usePresence";
 import { useTopLayer } from "./useTopLayer";
@@ -80,6 +82,8 @@ export function AnchoredSurface({
   matchWidth = false,
   gap = 6,
   style,
+  children,
+  glassPopup,
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   onClose: () => void;
@@ -89,9 +93,15 @@ export function AnchoredSurface({
   align?: Align;
   matchWidth?: boolean;
   gap?: number;
+  /** Vidro: o popup do botão que abre este painel (useGlassPopup). O vidro do botão cresce até aqui. */
+  glassPopup?: GlassPopup | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const present = usePresence(open, ref);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const glassHost = useGlassHost();
+  const glass = glassHost["data-glass-host"] !== undefined;
+  const grows = glass && !!glassPopup;
+  const present = usePresence(open, ref, grows);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useTopLayer(ref, "floating", present, () => closeRef.current(), undefined, undefined, open);
@@ -140,6 +150,14 @@ export function AnchoredSurface({
         top: `${position.top}px`,
         maxHeight: `${Math.min(preferredHeight, position.maxHeight)}px`,
       });
+      // Vidro: a tela do vidro passa da caixa (borda e refração); quem rola é a camada de dentro,
+      // com a altura que sobra dentro do preenchimento e da borda.
+      const scroller = scrollRef.current;
+      if (scroller) {
+        const box = win.getComputedStyle(surface);
+        const inset = ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce((sum, key) => sum + (parseFloat(box[key as "paddingTop"]) || 0), 0);
+        scroller.style.maxHeight = `${Math.max(0, Math.min(preferredHeight, position.maxHeight) - inset)}px`;
+      }
     }
     function onScroll(event: Event) {
       if (!surface?.contains(event.target as Node)) update();
@@ -162,6 +180,7 @@ export function AnchoredSurface({
   return (
     <div
       {...props}
+      {...(grows ? { "data-glass-popup": "", "data-glass-skip": "", "data-open": open ? "" : undefined, "data-ending-style": open ? undefined : "" } : glassHost)}
       ref={ref}
       popover="manual"
       data-ds-floating=""
@@ -170,17 +189,26 @@ export function AnchoredSurface({
       inert={inertAttribute(!open)}
       style={{
         ...style,
-        animation: `${open ? "refy-context-in" : "refy-context-out"} var(--motion-context${open ? "" : "-exit"}-duration) var(--motion-ease-${open ? "enter" : "exit"}) both`,
+        animation: grows ? "none" : `${open ? "refy-context-in" : "refy-context-out"} var(--motion-context${open ? "" : "-exit"}-duration) var(--motion-ease-${open ? "enter" : "exit"}) both`,
         position: "fixed",
         inset: "auto",
         margin: 0,
         minWidth: matchWidth ? 0 : undefined,
         translate: "none",
-        overflowY: "auto",
+        overflowY: glass ? "visible" : "auto",
         overflowWrap: "anywhere",
         color: "var(--ink-1)",
         boxSizing: "border-box",
       }}
-    />
+    >
+      {glass ? (
+        <>
+          {grows && glassPopup ? <GlassPopupFill popup={glassPopup} /> : <GlassFill kind="float" />}
+          <div ref={scrollRef} role="none" data-refy-glass-scroll="" data-glass-list={grows ? "" : undefined} style={{ display: "inherit", flexDirection: "inherit", flexWrap: "inherit", alignItems: "inherit", gap: "inherit", gridTemplateColumns: "inherit", overflowY: "auto", overscrollBehavior: "contain" }}>
+            {children}
+          </div>
+        </>
+      ) : children}
+    </div>
   );
 }

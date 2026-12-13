@@ -1,18 +1,19 @@
+import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
-import { CodeBlock } from "../../index";
+import { Button, CodeBlock } from "../../index";
 import styles from "./RefySitePage.module.css";
 import type { Locale } from "./i18n";
 import { useSiteLocale } from "./i18n";
 import { packageName, packageVersion } from "./packageRelease";
-import { GuidePage, docGroupLabel } from "./SiteDocs";
+import { GuidePage, docGroupLabel, registerAiNav, siteNavGroups } from "./SiteDocs";
 import { binSince } from "./docsVersion";
 import type { DocPage, GuideLink } from "./SiteDocs";
 
 // Para IAs: tudo que um agente de código usa para montar tela com o refy mora aqui (pedido de 09/11:
 // o MCP estava escondido nas Docs). A visão geral é /para-ias; MCP, Plugin e CLI têm página própria.
 
-export type AiTopic = "mcp" | "plugin" | "cli";
-export const aiTopics: AiTopic[] = ["mcp", "plugin", "cli"];
+export type AiTopic = "mcp" | "plugin" | "cli" | "a2ui";
+export const aiTopics: AiTopic[] = ["mcp", "plugin", "cli", "a2ui"];
 export const aiHref = (topic?: AiTopic) => (topic ? `/para-ias/${topic}` : "/para-ias");
 
 const mcpAdd = `claude mcp add refy -- npx --no-install refy-mcp`;
@@ -26,6 +27,12 @@ const mcpJson = `{
   }
 }`;
 const mcpRemote = "https://refy.design/mcp";
+// Endereços públicos do refy nas lojas oficiais (diretório de conectores do Claude e plugins do ChatGPT).
+export const storeLinks = {
+  claude: "https://claude.ai/directory/refy-design",
+  chatgpt: "https://chatgpt.com/plugins/plugin_asdk_app_6af4e5a94ea481919e41373eec640825",
+} as const;
+const storeLink = (href: string, label: ReactNode) => <a href={href} target="_blank" rel="noreferrer">{label}</a>;
 const mcpArgs = `["-y", "-p", "${packageName}@${packageVersion}", "refy-mcp"]`;
 const codexAdd = `codex mcp add refy -- npx -y -p ${packageName}@${packageVersion} refy-mcp`;
 const codexToml = `[mcp_servers.refy]
@@ -55,8 +62,8 @@ const mcpText: Record<Locale, McpText> = {
     description: "O pacote web traz um servidor MCP. Com ele, o agente acha o componente pela necessidade, lê a API, confere o código e gera tema sem sair da conversa.",
     sections: { web: "Claude, ChatGPT e Gemini na web", requisitos: "Requisitos", "claude-code": "Claude Code", codex: "Codex", kiro: "Kiro", outros: "Cursor, Windsurf e VS Code", ferramentas: "Ferramentas", testar: "Testar", terminal: "Sem MCP", limites: "Limites" },
     web: <>No chat do navegador ou do celular, conecte o servidor remoto. Não precisa instalar nada nem fazer login:</>,
-    webClaude: <><strong>Claude.</strong> Em Configurações, Conectores, procure <strong>Refy Design</strong> no diretório de conectores e adicione. Ou adicione um conector personalizado com o endereço acima e sem autenticação; no plano gratuito, cabe um conector personalizado.</>,
-    webChatgpt: <><strong>ChatGPT.</strong> Ative o modo de desenvolvedor nas configurações (planos Plus, Pro, Business, Enterprise e Edu, no site), crie um app com o endereço acima e autenticação nenhuma. Na conversa, ligue o refy pelo botão +.</>,
+    webClaude: <><strong>Claude.</strong> Abra o {storeLink(storeLinks.claude, "refy no diretório do Claude")} e clique em Conectar. Ou adicione um conector personalizado com o endereço acima e sem autenticação; no plano gratuito, cabe um conector personalizado.</>,
+    webChatgpt: <><strong>ChatGPT.</strong> Abra o {storeLink(storeLinks.chatgpt, "refy nos plugins do ChatGPT")} e adicione. Sem a loja, ative o modo de desenvolvedor nas configurações (planos Plus, Pro, Business, Enterprise e Edu, no site), crie um app com o endereço acima e autenticação nenhuma. Na conversa, ligue o refy pelo botão +.</>,
     webGemini: <><strong>Gemini.</strong> Em gemini.google.com, Configurações, Apps conectados, adicione um app personalizado com o endereço acima. Por enquanto o Google libera isso só para conta pessoal nos Estados Unidos, em inglês.</>,
     webLimit: <>O servidor remoto não lê arquivos da sua máquina: <code>refy_validate</code> recebe o código na conversa, e <code>refy_compare</code> só existe no servidor local.</>,
     requires: <>Node e <code>{packageName}</code> {packageVersion} ou mais. A validação usa o TypeScript do projeto (<code>npm install --save-dev typescript</code>).</>,
@@ -92,8 +99,8 @@ const mcpText: Record<Locale, McpText> = {
     description: "The web package ships an MCP server. With it, your agent finds the component by need, reads the API, checks the code and generates themes without leaving the chat.",
     sections: { web: "Claude, ChatGPT and Gemini on the web", requisitos: "Requirements", "claude-code": "Claude Code", codex: "Codex", kiro: "Kiro", outros: "Cursor, Windsurf and VS Code", ferramentas: "Tools", testar: "Try it", terminal: "Without MCP", limites: "Limits" },
     web: <>In the browser or phone chat, connect the remote server. Nothing to install and no login:</>,
-    webClaude: <><strong>Claude.</strong> In Settings, Connectors, search for <strong>Refy Design</strong> in the connector directory and add it. Or add a custom connector with the address above and no authentication; the free plan fits one custom connector.</>,
-    webChatgpt: <><strong>ChatGPT.</strong> Turn on developer mode in settings (Plus, Pro, Business, Enterprise and Edu plans, on the website), create an app with the address above and no authentication. In the chat, turn refy on from the + button.</>,
+    webClaude: <><strong>Claude.</strong> Open {storeLink(storeLinks.claude, "refy in the Claude directory")} and click Connect. Or add a custom connector with the address above and no authentication; the free plan fits one custom connector.</>,
+    webChatgpt: <><strong>ChatGPT.</strong> Open {storeLink(storeLinks.chatgpt, "refy in ChatGPT plugins")} and add it. Without the store, turn on developer mode in settings (Plus, Pro, Business, Enterprise and Edu plans, on the website), create an app with the address above and no authentication. In the chat, turn refy on from the + button.</>,
     webGemini: <><strong>Gemini.</strong> On gemini.google.com, Settings, Connected apps, add a custom app with the address above. For now Google offers it only to personal accounts in the United States, in English.</>,
     webLimit: <>The remote server does not read files on your machine: <code>refy_validate</code> takes the code from the chat, and <code>refy_compare</code> exists only in the local server.</>,
     requires: <>Node and <code>{packageName}</code> {packageVersion} or later. Validation uses the project's TypeScript (<code>npm install --save-dev typescript</code>).</>,
@@ -129,8 +136,8 @@ const mcpText: Record<Locale, McpText> = {
     description: "El paquete web trae un servidor MCP. Con él, tu agente encuentra el componente por necesidad, lee la API, revisa el código y genera temas sin salir de la conversación.",
     sections: { web: "Claude, ChatGPT y Gemini en la web", requisitos: "Requisitos", "claude-code": "Claude Code", codex: "Codex", kiro: "Kiro", outros: "Cursor, Windsurf y VS Code", ferramentas: "Herramientas", testar: "Probar", terminal: "Sin MCP", limites: "Límites" },
     web: <>En el chat del navegador o del celular, conecta el servidor remoto. No hay que instalar nada ni iniciar sesión:</>,
-    webClaude: <><strong>Claude.</strong> En Configuración, Conectores, busca <strong>Refy Design</strong> en el directorio de conectores y agrégalo. O agrega un conector personalizado con la dirección de arriba y sin autenticación; en el plan gratuito cabe un conector personalizado.</>,
-    webChatgpt: <><strong>ChatGPT.</strong> Activa el modo de desarrollador en la configuración (planes Plus, Pro, Business, Enterprise y Edu, en el sitio web), crea una app con la dirección de arriba y sin autenticación. En la conversación, activa refy con el botón +.</>,
+    webClaude: <><strong>Claude.</strong> Abre {storeLink(storeLinks.claude, "refy en el directorio de Claude")} y haz clic en Conectar. O agrega un conector personalizado con la dirección de arriba y sin autenticación; en el plan gratuito cabe un conector personalizado.</>,
+    webChatgpt: <><strong>ChatGPT.</strong> Abre {storeLink(storeLinks.chatgpt, "refy en los plugins de ChatGPT")} y agrégalo. Sin la tienda, activa el modo de desarrollador en la configuración (planes Plus, Pro, Business, Enterprise y Edu, en el sitio web), crea una app con la dirección de arriba y sin autenticación. En la conversación, activa refy con el botón +.</>,
     webGemini: <><strong>Gemini.</strong> En gemini.google.com, Configuración, Apps conectadas, agrega una app personalizada con la dirección de arriba. Por ahora Google la ofrece solo a cuentas personales en Estados Unidos, en inglés.</>,
     webLimit: <>El servidor remoto no lee archivos de tu máquina: <code>refy_validate</code> recibe el código desde la conversación, y <code>refy_compare</code> existe solo en el servidor local.</>,
     requires: <>Node y <code>{packageName}</code> {packageVersion} o superior. La validación usa el TypeScript del proyecto (<code>npm install --save-dev typescript</code>).</>,
@@ -243,14 +250,16 @@ codex plugin add refy@refy`;
 
 interface PluginText {
   description: string;
-  sections: Record<"o-que-traz" | "claude" | "desktop" | "codex" | "requisitos" | "limites", string>;
-  intro: ReactNode; skills: Array<[string, string]>; head: [string, string];
+  sections: Record<"lojas" | "o-que-traz" | "claude" | "desktop" | "codex" | "requisitos" | "limites", string>;
+  stores: ReactNode; storeClaude: string; storeChatgpt: string; intro: ReactNode; skills: Array<[string, string]>; head: [string, string];
   claude: ReactNode; claudeApp: ReactNode; desktop: ReactNode; codex: ReactNode; codexApp: ReactNode; requires: ReactNode; limits: ReactNode;
 }
 const pluginText: Record<Locale, PluginText> = {
   pt: {
-    description: "Liga o servidor MCP remoto do refy e seus atalhos ao Claude e ao Codex, instalado pelo repositório público.",
-    sections: { "o-que-traz": "O que traz", claude: "Claude Code e app do Claude", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requisitos", limites: "Limites" },
+    description: "Liga o servidor MCP remoto do refy e seus atalhos ao Claude, ao ChatGPT e ao Codex, pelas lojas oficiais ou pelo repositório público.",
+    sections: { lojas: "Nas lojas oficiais", "o-que-traz": "O que traz", claude: "Claude Code e app do Claude", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requisitos", limites: "Limites" },
+    stores: <>O refy está no diretório de conectores do Claude e na lista de plugins do ChatGPT, que também vale para o Codex. Abra a página da loja e adicione: sem conta no refy, sem chave e sem instalar nada.</>,
+    storeClaude: "Adicionar ao Claude", storeChatgpt: "Adicionar ao ChatGPT",
     intro: <>O plugin instala o <a href="/para-ias/mcp">servidor MCP</a> e estes atalhos:</>,
     head: ["Atalho", "O que faz"],
     skills: [
@@ -268,8 +277,10 @@ const pluginText: Record<Locale, PluginText> = {
     limits: <>O servidor lê o catálogo e os tokens que vêm no pacote. Não escreve no projeto e não chama modelo de IA. Só <code>refy_theme_extract</code> com <code>url</code> acessa a rede, e só o endereço público que você passou. O servidor remoto também consulta o registro do npm para saber a versão mais nova do pacote.</>,
   },
   en: {
-    description: "Connects the remote refy MCP server and its shortcuts to Claude and Codex, installed from the public repository.",
-    sections: { "o-que-traz": "What it adds", claude: "Claude Code and the Claude app", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requirements", limites: "Limits" },
+    description: "Connects the remote refy MCP server and its shortcuts to Claude, ChatGPT and Codex, from the official stores or the public repository.",
+    sections: { lojas: "In the official stores", "o-que-traz": "What it adds", claude: "Claude Code and the Claude app", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requirements", limites: "Limits" },
+    stores: <>refy is in the Claude connector directory and in the ChatGPT plugin list, which Codex also uses. Open the store page and add it: no refy account, no key and nothing to install.</>,
+    storeClaude: "Add to Claude", storeChatgpt: "Add to ChatGPT",
     intro: <>The plugin installs the <a href="/para-ias/mcp">MCP server</a> and these shortcuts:</>,
     head: ["Shortcut", "What it does"],
     skills: [
@@ -287,8 +298,10 @@ const pluginText: Record<Locale, PluginText> = {
     limits: <>The server reads the catalog and tokens that ship in the package. It does not write to the project and does not call an AI model. Only <code>refy_theme_extract</code> with <code>url</code> uses the network, and only for the public address you gave it. The remote server also asks the npm registry for the latest package version.</>,
   },
   es: {
-    description: "Conecta el servidor MCP remoto de refy y sus atajos a Claude y a Codex, instalado desde el repositorio público.",
-    sections: { "o-que-traz": "Qué trae", claude: "Claude Code y la app de Claude", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requisitos", limites: "Límites" },
+    description: "Conecta el servidor MCP remoto de refy y sus atajos a Claude, ChatGPT y Codex, desde las tiendas oficiales o el repositorio público.",
+    sections: { lojas: "En las tiendas oficiales", "o-que-traz": "Qué trae", claude: "Claude Code y la app de Claude", desktop: "Claude Desktop", codex: "Codex", requisitos: "Requisitos", limites: "Límites" },
+    stores: <>refy está en el directorio de conectores de Claude y en la lista de plugins de ChatGPT, que también sirve para Codex. Abre la página de la tienda y agrégalo: sin cuenta en refy, sin clave y sin instalar nada.</>,
+    storeClaude: "Agregar a Claude", storeChatgpt: "Agregar a ChatGPT",
     intro: <>El plugin instala el <a href="/para-ias/mcp">servidor MCP</a> y estos atajos:</>,
     head: ["Atajo", "Qué hace"],
     skills: [
@@ -307,12 +320,27 @@ const pluginText: Record<Locale, PluginText> = {
   },
 };
 
+/** Os dois botões das lojas oficiais, usados na página Plugin e na visão geral de Para IAs. */
+export function StoreButtons({ claude, chatgpt }: { claude: string; chatgpt: string }) {
+  return (
+    <div className={styles.storeButtons}>
+      <Button href={storeLinks.claude} target="_blank" variant="secondary">{claude}</Button>
+      <Button href={storeLinks.chatgpt} target="_blank" variant="secondary">{chatgpt}</Button>
+    </div>
+  );
+}
+
 function pluginPage(locale: Locale): DocPage {
   const text = pluginText[locale];
   return {
     label: "Plugin", group: "ai", description: text.description,
     sections: Object.entries(text.sections),
     body: (<>
+      <section id="lojas">
+        <h2>{text.sections.lojas}</h2>
+        <p>{text.stores}</p>
+        <StoreButtons claude={text.storeClaude} chatgpt={text.storeChatgpt} />
+      </section>
       <section id="o-que-traz">
         <h2>{text.sections["o-que-traz"]}</h2>
         <p>{text.intro}</p>
@@ -440,8 +468,73 @@ function cliPage(locale: Locale): DocPage {
   };
 }
 
+
+// Playground A2UI (11/12): o A2UI do refy em uso, com cenários gravados, editor e a IA da pessoa.
+// O web_core e o renderizador chegam só quando a página abre.
+const A2uiPlayground = lazy(() => import("../A2uiPlayground/A2uiPlayground").then((module) => ({ default: module.A2uiPlayground })));
+interface A2uiText {
+  label: string; description: string;
+  sections: Record<"playground" | "como-funciona" | "instalar", string>;
+  how: ReactNode[]; install: ReactNode;
+}
+const a2uiText: Record<Locale, A2uiText> = {
+  pt: {
+    label: "Playground A2UI",
+    description: "Um agente manda mensagens A2UI 1.0 e o app desenha com os componentes e o tema do refy. Toque um cenário gravado, edite as mensagens ou peça uma tela à sua IA.",
+    sections: { playground: "Playground", "como-funciona": "Como funciona", instalar: "No seu app" },
+    how: [
+      <>O agente não manda código. Ele manda mensagens: <code>createSurface</code> cria a tela com as peças do catálogo, <code>updateComponents</code> troca peças pelo id e <code>updateDataModel</code> muda um dado sem redesenhar. Quando a pessoa usa um botão, o app devolve ao agente uma ação com o nome e os dados da tela.</>,
+      <>O tema é do app. As mensagens não carregam cor nem fonte; troque o modo do site e a tela do agente muda junto.</>,
+      <>Os cenários são gravados: as mensagens são as de um agente de verdade, mas a resposta a cada ação já está escrita. Para uma IA de verdade, use a aba Com a sua IA.</>,
+    ],
+    install: <>O mesmo catálogo está no pacote <code>@refy-design/a2ui</code>, para React na web e React Native. Instalação e código em <a href="/docs/a2ui">A2UI nas Docs</a>.</>,
+  },
+  en: {
+    label: "A2UI playground",
+    description: "An agent sends A2UI 1.0 messages and the app draws them with refy's components and theme. Play a recorded scenario, edit the messages or ask your AI for a screen.",
+    sections: { playground: "Playground", "como-funciona": "How it works", instalar: "In your app" },
+    how: [
+      <>The agent sends no code. It sends messages: <code>createSurface</code> creates the screen with catalog pieces, <code>updateComponents</code> replaces pieces by id and <code>updateDataModel</code> changes data without redrawing. When the person uses a button, the app sends the agent an action with its name and the screen's data.</>,
+      <>The theme belongs to the app. Messages carry no color or font; switch the site's mode and the agent's screen follows.</>,
+      <>Scenarios are recorded: the messages are those of a real agent, but the answer to each action is already written. For a real AI, use the With your AI tab.</>,
+    ],
+    install: <>The same catalog ships in the <code>@refy-design/a2ui</code> package, for React on the web and React Native. Install and code in <a href="/docs/a2ui">A2UI in the Docs</a>.</>,
+  },
+  es: {
+    label: "Playground A2UI",
+    description: "Un agente manda mensajes A2UI 1.0 y la app los dibuja con los componentes y el tema de refy. Reproduce un escenario grabado, edita los mensajes o pide una pantalla a tu IA.",
+    sections: { playground: "Playground", "como-funciona": "Cómo funciona", instalar: "En tu app" },
+    how: [
+      <>El agente no manda código. Manda mensajes: <code>createSurface</code> crea la pantalla con piezas del catálogo, <code>updateComponents</code> cambia piezas por id y <code>updateDataModel</code> cambia un dato sin redibujar. Cuando la persona usa un botón, la app le devuelve al agente una acción con el nombre y los datos de la pantalla.</>,
+      <>El tema es de la app. Los mensajes no llevan color ni fuente; cambia el modo del sitio y la pantalla del agente cambia también.</>,
+      <>Los escenarios son grabados: los mensajes son los de un agente de verdad, pero la respuesta a cada acción ya está escrita. Para una IA de verdad, usa la pestaña Con tu IA.</>,
+    ],
+    install: <>El mismo catálogo está en el paquete <code>@refy-design/a2ui</code>, para React en la web y React Native. Instalación y código en <a href="/docs/a2ui">A2UI en las Docs</a>.</>,
+  },
+};
+function a2uiPage(locale: Locale): DocPage {
+  const text = a2uiText[locale];
+  return {
+    label: text.label, group: "ai", description: text.description,
+    sections: Object.entries(text.sections),
+    body: (<>
+      <section id="playground">
+        <Suspense fallback={null}><A2uiPlayground /></Suspense>
+      </section>
+      <section id="como-funciona">
+        <h2>{text.sections["como-funciona"]}</h2>
+        {text.how.map((line, index) => <p key={index}>{line}</p>)}
+      </section>
+      <section id="instalar">
+        <h2>{text.sections.instalar}</h2>
+        <p>{text.install}</p>
+      </section>
+    </>),
+  };
+}
+
 export const localizedAiPages: Record<Locale, Record<AiTopic, DocPage>> = Object.fromEntries(
-  (["pt", "en", "es"] as const).map((locale) => [locale, { mcp: mcpPage(locale), plugin: pluginPage(locale), cli: cliPage(locale) }]),
+  (["pt", "en", "es"] as const).map((locale) => [locale, { mcp: mcpPage(locale), plugin: pluginPage(locale), cli: cliPage(locale), a2ui: a2uiPage(locale) }]),
 ) as Record<Locale, Record<AiTopic, DocPage>>;
 
 const aiText = {
@@ -453,10 +546,9 @@ const aiText = {
 export const aiNavLinks = (locale: Locale): GuideLink[] => [
   { href: aiHref(), label: aiText[locale].overview },
   ...aiTopics.map((topic) => ({ href: aiHref(topic), label: localizedAiPages[locale][topic].label })),
-  // A2UI mora nas Docs (é um pacote), mas é para agentes: o menu de Para IAs leva até lá.
-  { href: "/docs/a2ui", label: "A2UI" },
 ];
 export const aiPagesLabel = (locale: Locale) => aiText[locale].pages;
+registerAiNav(aiNavLinks);
 
 export function AiGuidePage({ topic, onLink }: { topic: AiTopic; onLink: (href: string) => void }) {
   const { locale } = useSiteLocale();
@@ -469,7 +561,7 @@ export function AiGuidePage({ topic, onLink }: { topic: AiTopic; onLink: (href: 
       title={title}
       navLabel={aiPagesLabel(locale)}
       activeHref={aiHref(topic)}
-      groups={[{ title, items: links }]}
+      groups={siteNavGroups(locale)}
       page={page}
       eyebrow={`${title} / ${page.label}`}
       previous={links[index - 1]}

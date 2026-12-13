@@ -6,6 +6,7 @@ A licença Apache 2.0 na raiz (com o [NOTICE](NOTICE)) cobre o código Refy de a
 - D3 Array, Scale, Shape, Hierarchy, Force, Chord, Geo, Sankey, Selection, Zoom e Brush são dependências para gráficos. São externas ao JavaScript compilado da biblioteca; conservam suas licenças nos pacotes instalados.
 - PrismJS (MIT) é usado para tokenizar TSX/TypeScript, JavaScript, JSON, CSS, HTML e comandos no CodeBlock. As cores são tokens Refy; código é renderizado como texto escapado pelo React.
 - `@refy-design/a2ui` depende de `@a2ui/web_core` e `@a2ui/react` 0.15.0 (Apache-2.0) e de Zod (MIT). São externas ao JavaScript compilado do pacote; conservam suas licenças nos pacotes instalados.
+- O material vidro (`src/material/liquidGlass/`) é o motor do [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) de Bilal Abdullah Gürşen, MIT, commit 476bd84 de 09/12/2026. Os arquivos mantêm o cabeçalho original; o único alterado (`controls/glass/useGlassCanvas.ts`) diz no próprio texto o que o refy mudou. A licença está em `src/material/liquidGlass/LICENSE` e abaixo.
 - Storybook, Vite, TypeScript e os demais pacotes de desenvolvimento são ferramentas usadas para desenvolver e compilar o projeto.
 - Inter, Space Grotesk e JetBrains Mono são redistribuídas em formato WOFF2 variável (subconjunto latino), sob SIL Open Font License. Arquivos e licenças originais ficam em `src/assets/fonts/`. Origem: Google Fonts e repositório oficial google/fonts, obtidos em 22/10/2026. O catálogo as carrega localmente. Consumidores podem importar `@refy-design/web/fonts.css` ou fornecer suas próprias fontes; `tokens.css` não inicia conexões externas.
 
@@ -268,3 +269,29 @@ Simple Icons v11.15.0, CC0-1.0: https://github.com/simple-icons/simple-icons/tre
 
 ## IBM Plex Serif
 Google Fonts / IBM Plex, SIL Open Font License 1.1. Latin subsets from fonts.googleapis.com/fonts.gstatic.com. License included in src/assets/fonts/ibmplexserif-OFL.txt.
+
+## Liquid Glass UI (commit 476bd84) — licença redistribuída
+
+```text
+MIT License
+
+Copyright (c) 2026 Bilal Abdullah Gürşen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

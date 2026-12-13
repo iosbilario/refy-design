@@ -91,3 +91,30 @@
 .labelled { width: auto; max-width: 100%; height: auto; min-height: var(--switch-height, 20px); align-items: center; gap: var(--space-2); color: var(--ink-1); font: var(--weight-medium) var(--text-sm)/var(--leading-normal) var(--font-body); }
 .labelled .input { width: var(--switch-width, 36px); height: var(--switch-height, 20px); right: 0; top: 50%; translate: 0 -50%; z-index: 1; }
 .labelled .track { position: relative; inset: auto; width: var(--switch-width, 36px); height: var(--switch-height, 20px); flex-shrink: 0; }
+
+/* Material vidro: o canvas desenha trilho e botão; o CSS por baixo é o que fica sem WebGL2. */
+.glassInput { z-index: 1; touch-action: none; }
+.glassTrack {
+  pointer-events: none;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--switch-track-off, var(--legacy-line));
+}
+.glassInput:checked + .glassTrack { background: var(--primary); }
+.glassInput:focus-visible + .glassTrack { box-shadow: var(--shadow-focus-ring); }
+.labelled .glassInput { right: 0; left: auto; }
+.glassThumb {
+  position: absolute;
+  top: 7.5%;
+  left: 3.3%;
+  width: 59%;
+  height: 85%;
+  border-radius: var(--radius-pill);
+  background: var(--switch-thumb-color, var(--surface));
+  box-shadow: var(--elev-1);
+  transition: transform var(--motion-feedback-duration) var(--ease-out);
+}
+.glassInput:checked + .glassTrack .glassThumb { transform: translateX(57%); }
+.glassTrack[data-glass-ready] { background: transparent; }
+.glassTrack[data-glass-ready] .glassThumb { display: none; }

@@ -36,16 +36,19 @@ for (const file of walk(join(stage, "src"))) {
   if (next !== source) writeFileSync(file, next);
 }
 
+// Dois pontos de entrada: o pacote e "@refy-design/mobile/glass", o vidro com o Skia (dependência
+// opcional). Cada um vira um arquivo próprio; o registro que os liga mora no globalThis.
+cpSync(join(here, "types"), join(stage, "types"), { recursive: true });
 await build({
-  entryPoints: [join(stage, "src/index.ts")],
-  outfile: join(dist, "index.js"),
+  entryPoints: { index: join(stage, "src/index.ts"), glass: join(stage, "src/glass/index.tsx") },
+  outdir: dist,
   bundle: true,
   format: "esm",
   platform: "neutral",
   target: "es2020",
   jsx: "automatic",
   sourcemap: false,
-  external: ["react", "react/*", "react-native", "react-native/*", "react-native-svg", "d3-*"],
+  external: ["react", "react/*", "react-native", "react-native/*", "react-native-svg", "@shopify/react-native-skia", "d3-*"],
   logLevel: "warning",
 });
 
@@ -55,12 +58,12 @@ writeFileSync(join(stage, "tsconfig.json"), JSON.stringify({
     skipLibCheck: true, declaration: true, emitDeclarationOnly: true, allowJs: false,
     rootDir: "src", outDir: join(dist, "types"), types: ["react"], typeRoots: [join(here, "node_modules/@types")],
   },
-  include: ["src"],
+  include: ["src", "types"],
 }, null, 2));
 execFileSync(join(here, "node_modules/.bin/tsc"), ["-p", join(stage, "tsconfig.json")], { stdio: "inherit", cwd: here });
 // O tsc não copia .d.ts escritos à mão: os tipos dos tokens entram aqui.
 mkdirSync(join(dist, "types/_tokens"), { recursive: true });
 cpSync(join(root, "packages/tokens/dist/index.d.ts"), join(dist, "types/_tokens/index.d.ts"));
 rmSync(stage, { recursive: true, force: true });
-if (!existsSync(join(dist, "types/index.d.ts"))) throw Error("dist/types/index.d.ts não foi gerado");
-console.log("OK: dist/index.js e dist/types gerados.");
+for (const file of ["index.js", "glass.js", "types/index.d.ts", "types/glass/index.d.ts"]) if (!existsSync(join(dist, file))) throw Error(`dist/${file} não foi gerado`);
+console.log("OK: dist/index.js, dist/glass.js e dist/types gerados.");

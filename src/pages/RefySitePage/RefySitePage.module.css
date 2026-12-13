@@ -1272,6 +1272,17 @@
   font-size: var(--text-xs);
   color: var(--ink-3);
 }
+.aiStores {
+  margin: 0 0 24px;
+}
+.aiStores > p {
+  margin: 0 0 12px;
+}
+.storeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .aiExamples {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
@@ -2034,4 +2045,14 @@
    topo e descia quando o conteúdo chegava (CLS 0,4 nas fichas, medido no Lighthouse em 09/11). */
 .pageBody {
   min-height: 100svh;
+}
+
+/* Comando de instalação abaixo dos botões do hero: linha própria, centrado, na largura do comando. */
+.heroInstall {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+}
+.heroInstall > * {
+  width: min(100%, 26rem);
 }

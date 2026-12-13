@@ -4,6 +4,7 @@ import type React from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import styles from "./Button.module.css";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -93,9 +94,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isLoading = currentStatus === "loading";
     const hasFeedback =
       currentStatus === "success" || currentStatus === "error";
+    // Ghost não tem superfície; primary e danger tingem o vidro com o próprio fundo.
+    const glassHost = useGlassHost();
+    const glassed = variant !== "ghost" && appearance !== "field";
+    const glass = glassed ? glassHost : {};
 
     const content = (
       <>
+        {glassed && <GlassFill tinted={variant === "primary" || variant === "danger"} />}
         {isLoading && progressEffect !== "spinner" && (
           <>
             <span className={styles.progress} aria-hidden="true" />
@@ -131,6 +137,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           target={target}
           rel={rel ?? (target === "_blank" ? "noreferrer" : undefined)}
           data-refy-interaction={interactionState}
+          {...glass}
           className={cn(
           styles.btn,
           styles[variant],
@@ -160,6 +167,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         data-refy-interaction={interactionState}
+        {...glass}
         type={type}
         className={cn(
           styles.btn,

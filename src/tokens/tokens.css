@@ -1347,6 +1347,15 @@
   --item-title-size: initial;
   --item-title-weight: initial;
   --matrix-point-size: initial;
+  --menu-font-size: initial;
+  --menu-item-active-background: initial;
+  --menu-item-height: initial;
+  --menu-item-padding: initial;
+  --menu-item-radius: initial;
+  --menu-item-size: initial;
+  --menu-item-weight: initial;
+  --menu-min-width: initial;
+  --menu-radius: initial;
   --multiselect-input-min-width: initial;
   --navigation-active-indicator-width: initial;
   --navigation-hit-height: initial;
@@ -1370,6 +1379,7 @@
   --pagination-size: initial;
   --phone-input-height: initial;
   --plan-card-tag-inset-inline: initial;
+  --popover-radius: initial;
   --prose-caption-color: initial;
   --prose-caption-gap: initial;
   --prose-caption-size: initial;
@@ -1410,8 +1420,11 @@
   --segment-icon-height: initial;
   --segment-icon-width: initial;
   --segment-padding: initial;
+  --segmented-background: initial;
   --segmented-border-width: initial;
+  --segmented-gap: initial;
   --segmented-height: initial;
+  --segmented-padding: initial;
   --selection-chip-height: initial;
   --selection-chip-radius: initial;
   --selection-hover-bg: initial;
@@ -1460,6 +1473,7 @@
   --tabs-pill-flex: initial;
   --tabs-tab-padding: initial;
   --text-lg: initial;
+  --toast-radius: initial;
   --toc-item-padding: initial;
   --toc-item-size: initial;
   --toc-label-color: initial;

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Animated, Easing, Pressable, Text, View } from "react-native";
 import type { PressableProps, StyleProp, TextStyle, View as ViewType } from "react-native";
@@ -7,6 +7,7 @@ import { useRefy } from "../theme";
 import type { RefyContext } from "../theme";
 import { useReducedMotion } from "../hooks";
 import { fill, hitSlopFor } from "../primitives";
+import { GlassFill, useMaterial } from "../material";
 
 export type { ButtonProgressEffect, ButtonSize, ButtonStatus, ButtonVariant };
 export interface ButtonProps extends ButtonCoreProps, Omit<PressableProps, "children" | "style"> {
@@ -91,6 +92,37 @@ export const Button = forwardRef<ViewType, ButtonProps>(function Button(
   const effect: ButtonProgressEffect = ["spinner", "fill-horizontal", "fill-vertical"].includes(progressEffect) ? progressEffect : "top-line";
   const inactive = Boolean(disabled) || isLoading;
   const label = isLoading ? (loadingLabel ?? children) : children;
+  // Vidro (web: Button.tsx): todos menos o ghost; primário e perigo tingem com a própria cor.
+  const glass = useMaterial() === "glass" && variant !== "ghost";
+  const radius = t.pick<number>("--button-radius", "--radius-default");
+  // Onde o dedo pousou: a luz e o clarão do vidro nascem ali (LIGHT e GLOW do motor da web).
+  const [touch, setTouch] = useState<{ x: number; y: number } | null>(null);
+  // Na web o anfitrião inteiro (vidro e conteúdo) incha até 8% com a mola do aperto (omega 16,
+  // zeta 0,6), no máximo 6 px por lado. Aqui o vidro incha no shader e o conteúdo acompanha com a
+  // mesma mola.
+  const swell = useRef(new Animated.Value(1)).current;
+  const width = useRef(0);
+  const swellTo = (on: boolean) => {
+    if (!glass || reduced) return;
+    const most = Math.min(1.08, 1 + 12 / Math.max(width.current, 1));
+    Animated.spring(swell, { toValue: on ? most : 1, stiffness: 256, damping: 19.2, mass: 1, useNativeDriver: true }).start();
+  };
+  useEffect(() => {
+    if (interactionState === "pressed") swell.setValue(glass && !reduced ? Math.min(1.08, 1 + 12 / Math.max(width.current, 1)) : 1);
+  }, [interactionState, glass, reduced, swell]);
+  const onPressIn: PressableProps["onPressIn"] = (e) => {
+    if (glass) setTouch({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY });
+    swellTo(true);
+    rest.onPressIn?.(e);
+  };
+  const onPressOut: PressableProps["onPressOut"] = (e) => {
+    swellTo(false);
+    rest.onPressOut?.(e);
+  };
+  const onLayout: PressableProps["onLayout"] = (e) => {
+    width.current = e.nativeEvent.layout.width;
+    rest.onLayout?.(e);
+  };
   return (
     <Pressable
       ref={ref}
@@ -100,6 +132,9 @@ export const Button = forwardRef<ViewType, ButtonProps>(function Button(
       disabled={inactive}
       hitSlop={hitSlopFor(height)}
       {...rest}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      onLayout={onLayout}
       style={(state) => {
         const pressed = !inactive && (state.pressed || interactionState === "pressed");
         const c = colors(t, variant, pressed ? "pressed" : "rest");
@@ -107,13 +142,14 @@ export const Button = forwardRef<ViewType, ButtonProps>(function Button(
         const shadow = variant === "ghost" ? undefined : t.pick<string>(...(variant === "primary" ? ["--button-primary-shadow", "--legacy-button-shadow"] : ["--control-shadow"]), "none");
         return [
           {
-            height, paddingHorizontal, borderRadius: t.pick<number>("--button-radius", "--radius-default"), borderWidth: t.pick<number>("--button-border-width", 1),
-            borderColor: c.border, ...fill(fb?.bg ?? c.bg), overflow: "hidden" as const,
+            height, paddingHorizontal, borderRadius: radius, borderWidth: glass ? 0 : t.pick<number>("--button-border-width", 1),
+            borderColor: c.border, ...(glass && !fb ? {} : fill(fb?.bg ?? c.bg)), overflow: glass ? ("visible" as const) : ("hidden" as const),
             flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "center" as const, gap: t.pick<number>("--space-2"),
             alignSelf: block ? ("stretch" as const) : ("flex-start" as const),
             opacity: disabled ? t.pick<number>("--control-disabled-opacity", 0.55) : 1,
-            boxShadow: shadow && shadow !== "none" ? shadow : undefined,
-            transform: pressed && !reduced ? [{ scale: t.pick<number>("--motion-pressed-scale", 0.97) }] : undefined,
+            boxShadow: !glass && shadow && shadow !== "none" ? shadow : undefined,
+            // O vidro incha no toque com a mola dele (GlassFill); o sólido encolhe.
+            transform: pressed && !reduced && !glass ? [{ scale: t.pick<number>("--motion-pressed-scale", 0.97) }] : undefined,
           },
           typeof style === "function" ? style(state) : style,
         ];
@@ -124,14 +160,20 @@ export const Button = forwardRef<ViewType, ButtonProps>(function Button(
         const c = colors(t, variant, pressed ? "pressed" : "rest");
         const fg = current === "success" ? t.pick<string>("--on-good") : current === "error" ? t.pick<string>("--on-critical") : c.fg;
         const text = { color: fg, fontSize, ...t.font("--font-body", t.pick<number>("--control-font-weight", "--weight-semi")) };
-        return (
+        const content = (
           <>
-            {isLoading && effect !== "spinner" && <Progress effect={effect} color={fg} reduced={reduced} />}
             {isLoading && effect === "spinner" && <ActivityIndicator size="small" color={fg} style={{ transform: [{ scale: 0.7 }], opacity: 0.85 }} />}
             {!isLoading && !feedback && leadingIcon ? <View>{leadingIcon}</View> : null}
             {feedback && <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: fg, fontSize: 16, lineHeight: 16 }}>{current === "success" ? "✓" : "×"}</Text>}
             {label != null && label !== false && (typeof label === "string" || typeof label === "number" ? <Text numberOfLines={1} style={[text, labelStyle]}>{label}</Text> : label)}
             {!isLoading && !feedback && trailingIcon ? <View>{trailingIcon}</View> : null}
+          </>
+        );
+        return (
+          <>
+            {glass && !feedback && <GlassFill kind="control" radius={radius} pressed={pressed} touch={touch} tint={variant === "primary" || variant === "danger" ? colors(t, variant, "rest").bg : undefined} />}
+            {isLoading && effect !== "spinner" && <Progress effect={effect} color={fg} reduced={reduced} />}
+            {glass ? <Animated.View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: t.pick<number>("--space-2"), transform: [{ scale: swell }] }}>{content}</Animated.View> : content}
           </>
         );
       }}

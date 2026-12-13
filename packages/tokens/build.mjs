@@ -55,6 +55,8 @@ export type NativeTokenKind = 'size' | 'em' | 'duration' | 'number' | 'color' | 
 export type NativeTokenValue = string | number | number[];
 export interface RefyTheme {
   name: string;
+  /** Material das superfícies: "glass" liga o vidro líquido onde o componente o desenha. */
+  material?: 'solid' | 'glass';
   tokens?: Partial<Record<\`--\${string}\`, string | number>>;
   modes?: Partial<Record<RefyMode, Partial<Record<\`--\${string}\`, string | number>>>>;
 }

@@ -13,7 +13,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "declaration": true,
-    "types": ["react"]
+    "types": ["react"],
+    "paths": { "@refy-design/web": ["./src/index.ts"] }
   },
   "include": ["src", ".storybook"]
 }

@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { InputHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 import styles from "./Multiselect.module.css";
 
 import { useComponentMessages } from "../../lib/locale";
@@ -91,6 +92,7 @@ export const Multiselect = forwardRef<HTMLInputElement, MultiselectProps>(
     const placeholder = placeholderProp ?? m.placeholder;
     const uid = useId();
     const inputId = id || `${uid}-input`;
+    const glassHost = useGlassHost();
     const listboxId = `${uid}-listbox`;
 
     // ----- seleção (controlada ou não) -----
@@ -307,6 +309,7 @@ export const Multiselect = forwardRef<HTMLInputElement, MultiselectProps>(
         )}
         <div
           ref={wrapRef}
+          {...glassHost}
           data-refy-field=""
           className={cn(
             styles.wrap,
@@ -318,6 +321,7 @@ export const Multiselect = forwardRef<HTMLInputElement, MultiselectProps>(
             disabled && field.disabled,
           )}
         >
+          <GlassFill kind="field" />
           <div
             className={cn(
               styles.shell,

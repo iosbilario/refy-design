@@ -39,3 +39,30 @@ for (const file of files) {
 }
 if (process.argv.includes("--report")) console.log(report.join("\n"));
 console.log(`OK: ${files.length} arquivos de tema com tokens reconhecidos, label, referências e contraste AA de texto, estado e marca.`);
+
+// O site veste o tema escolhido por cima do Refy: o que o tema não define herda o Refy. Cor do
+// Refy que chega assim a um token é vazamento (o Vidro deixava o hover dos botões, o container e
+// a marca no verde do Refy, 10/12). Vale para todo tema da vitrine.
+const siteTheme = JSON.parse(readFileSync("src/themes/refy-site.json", "utf8"));
+const hexes = (text) => new Set((String(text).match(/#[\da-f]{6}\b/gi) ?? []).map((h) => h.toLowerCase()));
+const saturated = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  // A cor do Refy é o verde da marca: croma alto com o verde dominante. O quase preto do bloco de
+  // código (#10191d) e as cores neutras de sintaxe (amarelo, rosa, azul) ficam de fora.
+  return max - min > 48 && g === max && g > r + 30;
+};
+const sitePalette = [...hexes(JSON.stringify(siteTheme))].filter(saturated);
+for (const file of files) {
+  const theme = JSON.parse(readFileSync(`src/themes/${file}`, "utf8"));
+  if (!theme.featured || theme.name === siteTheme.name) continue;
+  const own = hexes(JSON.stringify(theme));
+  for (const mode of ["light", "dark"]) {
+    const site = { ...themeValues(mode), ...siteTheme.tokens, ...siteTheme.modes?.[mode] };
+    const worn = { ...site, ...theme.tokens, ...theme.modes?.[mode] };
+    for (const key of Object.keys({ ...siteTheme.tokens, ...siteTheme.modes?.[mode] })) {
+      const leaked = [...hexes(resolve(key, worn))].filter((hex) => sitePalette.includes(hex) && !own.has(hex));
+      assert(!leaked.length, `${file} ${mode}: ${key} herda a cor do Refy (${leaked.join(", ")}); defina no tema`);
+    }
+  }
+}

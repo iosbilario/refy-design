@@ -87,6 +87,8 @@ export function validateTheme(theme, { catalog, foundations }) {
   if (!theme || typeof theme !== "object") return { passed: false, errors: ["O tema precisa ser um objeto JSON."], warnings: [], pairs };
   if (typeof theme.name !== "string" || !theme.name.trim()) errors.push("name: texto obrigatório.");
   if (typeof theme.label !== "string" || !theme.label.trim()) errors.push("label: nome de exibição obrigatório.");
+  if (theme.material !== undefined && !["solid", "glass"].includes(theme.material))
+    errors.push(`material: use "solid" ou "glass".`);
   for (const mode of Object.keys(theme.modes ?? {}))
     if (!["light", "dark", "editorial"].includes(mode)) errors.push(`modes.${mode}: modo desconhecido; use light ou dark.`);
   for (const group of [theme.tokens ?? {}, ...Object.values(theme.modes ?? {})])

@@ -24,6 +24,8 @@
   justify-content: flex-start;
   white-space: normal;
   overflow: visible;
+  /* A ação é um Button: com raio de pílula (Vidro) o anel de foco virava uma pílula dentro da linha. */
+  border-radius: var(--radius-sm, 6px);
 }
 .item .action > span:last-child {
   flex: 1;

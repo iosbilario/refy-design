@@ -3,7 +3,8 @@ import { useLayoutEffect, useState } from "react";
 import type { RefObject } from "react";
 
 /** Mantém o nó durante a saída CSS real; reabrir cancela a remoção pendente. */
-export function usePresence(open: boolean, ref: RefObject<HTMLElement | null>) {
+/** `subtree`: espera também as animações de dentro (o vidro que volta ao botão segura a saída). */
+export function usePresence(open: boolean, ref: RefObject<HTMLElement | null>, subtree = false) {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   const present = open || mounted;
@@ -12,7 +13,7 @@ export function usePresence(open: boolean, ref: RefObject<HTMLElement | null>) {
     let current = true;
     const animations =
       ref.current
-        ?.getAnimations?.()
+        ?.getAnimations?.({ subtree })
         .filter((animation) =>
           Number.isFinite(animation.effect?.getComputedTiming().endTime),
         ) ?? [];
@@ -26,6 +27,6 @@ export function usePresence(open: boolean, ref: RefObject<HTMLElement | null>) {
     return () => {
       current = false;
     };
-  }, [open, present, ref]);
+  }, [open, present, ref, subtree]);
   return present;
 }

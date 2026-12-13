@@ -243,7 +243,7 @@ export function IntentComposer({
           {leadingActions && (
             <div className={styles.leadingActions}>{leadingActions}</div>
           )}
-          <div className={styles.examples} aria-label={m.examples}>
+          <div className={styles.examples} aria-label={m.examples} data-glass-apart="">
             {examples.length > 0 && <span>{m.tryThis}</span>}
             {examples.map((example) => (
               <Chip

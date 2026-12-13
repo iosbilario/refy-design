@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DisclosureRegion } from "../../lib/DisclosureRegion";
 import { cn } from "../../lib/cn";
 import styles from "./Accordion.module.css";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 
 export interface AccordionItem {
   id: string;
@@ -49,6 +50,8 @@ export function Accordion({
   indentContent = false,
 }: AccordionProps) {
   const baseId = useId();
+  const glassHost = useGlassHost();
+  const glass = glassHost["data-glass-host"] !== undefined;
   const [internal, setInternal] = useState<string[]>(defaultValue);
   const open = value ?? internal;
 
@@ -69,6 +72,7 @@ export function Accordion({
         variant === "joined" && styles.joined,
         size === "sm" && styles.small,
         leadingIndicator && indentContent && styles.indented,
+        glass && styles.glass,
         className,
       )}
     >
@@ -79,8 +83,10 @@ export function Accordion({
         return (
           <div
             key={it.id}
+            {...glassHost}
             className={cn(styles.item, isOpen && styles.itemOpen)}
           >
+            <GlassFill kind="tile" />
             <h3 className={styles.heading}>
               <button
                 type="button"

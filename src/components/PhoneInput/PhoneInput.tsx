@@ -3,6 +3,7 @@ import { InputControl } from "../Input/InputControl";
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { GlassFill, useGlassHost } from "../../material/Glass";
 import styles from "./PhoneInput.module.css";
 import { formatBrazilianPhone } from "./formatBrazilianPhone";
 export { formatBrazilianPhone };
@@ -58,6 +59,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const generatedId = useId();
   const fieldId = id ?? `${generatedId}-phone`;
   const helpId = error || hint ? `${fieldId}-help` : undefined;
+  const glassHost = useGlassHost();
   const m = useComponentMessages("phoneInput", enMessages.phoneInput);
   const locale = useLocale();
   const regionName = (item: PhoneCountry) => {
@@ -72,7 +74,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   return (
     <div className={cn(styles.field, className)}>
       {label && <label className={field.label} htmlFor={fieldId}>{label}</label>}
-      <div data-refy-field="" className={cn(field.surface, styles.shell, error && field.error, disabled && field.disabled)}>
+      <div {...glassHost} data-refy-field="" className={cn(field.surface, styles.shell, error && field.error, disabled && field.disabled)}>
+        <GlassFill kind="field" />
         <div className={styles.countryPicker}>
           <span aria-hidden="true">{selectedCountry.flag}</span>
           <span className={styles.countryCaret} aria-hidden="true">⌄</span>

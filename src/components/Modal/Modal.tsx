@@ -7,6 +7,7 @@ import { cn } from "../../lib/cn";
 import { useDialogFocusTrap } from "../../lib/useDialogFocusTrap";
 import { IconButton } from "../IconButton";
 import styles from "./Modal.module.css";
+import { GlassFill, GlassPaneProvider, useGlassHost } from "../../material/Glass";
 
 import { useComponentMessages } from "../../lib/locale";
 import * as enMessages from "../../lib/messages/en";
@@ -43,12 +44,13 @@ export function Modal({ role = "dialog", hideCloseButton = false, closeOnBackdro
   const modalRef = useRef<HTMLDivElement>(null);
   const present = usePresence(open, modalRef);
   const titleId = useId();
+  const glassHost = useGlassHost();
   useDialogFocusTrap(present, modalRef, onClose);
 
   if (!present) return null;
 
   return (
-    <div className={styles.scrim} data-motion-state={open ? "open" : "closing"} onClick={open && closeOnBackdrop ? onClose : undefined}>
+    <div className={styles.scrim} data-glass-skip={glassHost["data-glass-host"] !== undefined ? "" : undefined} data-motion-state={open ? "open" : "closing"} onClick={open && closeOnBackdrop ? onClose : undefined}>
       <div
         ref={modalRef}
         data-motion-state={open ? "open" : "closing"}
@@ -60,10 +62,14 @@ export function Modal({ role = "dialog", hideCloseButton = false, closeOnBackdro
         aria-labelledby={title ? titleId : undefined}
         aria-label={!title ? ariaLabel : undefined}
         tabIndex={-1}
+        {...glassHost}
+        data-glass-pane={glassHost["data-glass-host"] !== undefined ? "" : undefined}
         className={cn(styles.modal, className)}
         style={{ maxWidth: width }}
         onClick={(e) => e.stopPropagation()}
       >
+        <GlassFill kind="pane" />
+        <GlassPaneProvider value={true}>
         {title && (
           <header className={styles.header}>
             <h2 id={titleId} className={styles.title}>{title}</h2>
@@ -72,6 +78,7 @@ export function Modal({ role = "dialog", hideCloseButton = false, closeOnBackdro
         )}
         <div className={styles.body}>{children}</div>
         {footer && <footer className={styles.footer}>{footer}</footer>}
+        </GlassPaneProvider>
       </div>
     </div>
   );

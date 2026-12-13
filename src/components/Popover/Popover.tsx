@@ -1,7 +1,8 @@
 "use client";
-import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { AnchoredSurface } from "../../lib/AnchoredSurface";
+import { GlassAnchorProvider, useGlassPopup } from "../../material/Glass";
 import { cn } from "../../lib/cn";
 import styles from "./Popover.module.css";
 
@@ -48,6 +49,14 @@ export function Popover({
 }: PopoverProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  // Vidro: o vidro do botão cresce até virar o painel e volta (glass-popup.tsx, abertura "grow").
+  const { popup: glassPopup, bridge: glassBridge } = useGlassPopup("grow");
+  // Só cresce de um gatilho que é vidro (Button, IconButton). De um botão cru (a amostra do
+  // ColorField) não há vidro para crescer: o painel abria sem superfície. Aí vale o painel de vidro.
+  const [glassTrigger, setGlassTrigger] = useState(false);
+  useLayoutEffect(() => {
+    setGlassTrigger(!!wrapRef.current?.querySelector(":scope > [data-glass-host]:not([popover])"));
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -72,9 +81,10 @@ export function Popover({
 
   return (
     <div ref={wrapRef} className={cn(styles.wrap, className)}>
-      {trigger}
+      {glassBridge}
+      <GlassAnchorProvider value={glassPopup}>{trigger}</GlassAnchorProvider>
       {(
-        <AnchoredSurface open={open} id={panelId} onClose={() => onOpenChange(false)} side={side} align={align} tabIndex={-1}
+        <AnchoredSurface open={open} glassPopup={glassTrigger ? glassPopup : null} id={panelId} onClose={() => onOpenChange(false)} side={side} align={align} tabIndex={-1}
           role="dialog"
           aria-label={label}
           data-side={side}

@@ -1,9 +1,12 @@
 "use client";
-import { forwardRef, useId, useRef, useState } from "react";
+import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import field from "../Input/Field.module.css";
 import styles from "./Slider.module.css";
+import { useMaterial } from "../../lib/themeScope";
+import { GLASS_SLIDER_AREA, useGlassSlider } from "../../material/GlassSlider";
+import { usePrimaryColor } from "../../material/usePrimaryColor";
 
 /** Props for the Slider control. */
 export interface SliderProps
@@ -71,6 +74,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   const [dragging, setDragging] = useState(false);
   const current = clamp(value !== undefined ? value : internal, min, max);
   const pct = max === min ? 0 : ((current - min) / (max - min)) * 100;
+  const glass = useMaterial() === "glass";
 
   function commit(next: number) {
     const snapped = clamp(Math.round((next - min) / step) * step + min, min, max);
@@ -94,7 +98,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setDragging(true);
     commit(valueFromPointer(e));
-    trackRef.current?.querySelector<HTMLElement>("[role=slider]")?.focus();
+    // No vidro o anel de foco ficaria em volta da lente aberta sob o dedo; o teclado continua mostrando o anel.
+    trackRef.current?.querySelector<HTMLElement>("[role=slider]")?.focus(glass ? ({ focusVisible: false } as FocusOptions) : undefined);
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -134,12 +139,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
       )}
       <div
         ref={trackRef}
-        className={styles.slider}
+        className={cn(styles.slider, glass && styles.glass)}
+        style={glass ? { height: GLASS_SLIDER_AREA } : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
       >
+        {glass && <GlassTrack fraction={pct / 100} pressed={dragging} />}
         <div className={styles.track} />
         <div className={styles.fill} style={{ width: `${pct}%` }} />
         {marks &&
@@ -178,3 +185,25 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     </div>
   );
 });
+
+// Só existe no material vidro: mede a largura do trilho e desenha trilho e lente por cima do CSS.
+// O trilho é o pai do canvas: o ref do pai ainda não está ligado quando o efeito do filho roda.
+function GlassTrack({ fraction, pressed }: { fraction: number; pressed: boolean }) {
+  const [width, setWidth] = useState(0);
+  const selfRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = selfRef.current?.parentElement;
+    if (!el) return;
+    const update = () => setWidth(el.offsetWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const color = usePrimaryColor(selfRef);
+  const glass = useGlassSlider({ fraction, pressed, width, color });
+  return <>
+    <span ref={selfRef} hidden />
+    <canvas ref={glass.canvasRef} aria-hidden="true" style={glass.canvasStyle} />
+  </>;
+}

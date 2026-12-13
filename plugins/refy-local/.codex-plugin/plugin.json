@@ -1,6 +1,6 @@
 {
   "name": "refy-local",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Servidor MCP do Refy na sua máquina, com comparação de capturas: reproduz uma tela igual ao original só com componentes do Refy e extensões.",
   "author": {
     "name": "Vinícius Coimbra",

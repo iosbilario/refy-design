@@ -35,7 +35,7 @@ export function Popover({ open, onOpenChange, content, children, side = "bottom"
         align={align}
         gap={8}
         label={label}
-        panelStyle={[panelSurface(t), { minWidth: 220, paddingVertical: 14, paddingHorizontal: 16 }]}
+        panelStyle={[panelSurface(t, "--popover-radius"), { minWidth: 220, paddingVertical: 14, paddingHorizontal: 16 }]}
       >
         {renderText(content, { color: t.pick<string>("--ink-1", "--on-surface"), fontSize: sm, ...t.font("--font-body", "--weight-regular") })}
       </AnchoredLayer>

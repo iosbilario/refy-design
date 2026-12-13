@@ -74,7 +74,7 @@ function contextFor(version) {
   if (found) return found;
   throw Error(`A versão ${version} não está neste servidor. Versões disponíveis: ${availableVersions().join(", ")}.`);
 }
-const VERSION = { type: "string", description: "Versão do pacote cuja API você quer ler (ex.: 1.2.0). Padrão: a versão deste servidor." };
+const VERSION = { type: "string", description: "Package version whose API to read, e.g. 1.2.0. Defaults to the version this server ships; an unknown version returns an error listing the available ones." };
 // Na extensão do Claude Desktop a pasta do projeto é opcional: sem ela (variável vazia ou com o
 // marcador não preenchido), o servidor não lê arquivo nenhum da máquina e usa uma pasta vazia.
 let noProject;
@@ -208,15 +208,15 @@ async function extractTheme({ url, html, css, observations, name, label, descrip
 const TOOLS = [
   {
     name: "refy_search",
-    title: "Buscar componente por intenção",
+    title: "Search components by need",
     description:
-      "Encontra a família do Refy para uma necessidade descrita em português, inglês ou espanhol (\"confirmar antes de apagar\", \"lista suspensa com busca\"). Devolve as famílias em ordem, com o motivo, como usar, quando usar outra e o import.",
+      "Finds the refy component families that fit a screen need written in plain English, Portuguese or Spanish (\"confirm before deleting\", \"searchable dropdown\"). Returns ranked families, each with the reason it matched, how to use it, when to pick another family and the import line. Use it first, when you know what the screen needs but not which component does it. If you already know the family name, call refy_component instead; to browse whole groups of components, call refy_collections. Read-only and deterministic: it searches the catalog bundled with the server and returns an empty list, not an error, when nothing matches.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "A necessidade da tela, em linguagem natural." },
-        limit: { type: "integer", minimum: 1, maximum: 20, default: 5 },
-        collection: { type: "string", description: "Filtra por coleção (core, media, geolocation, conversation, analytics...)." },
+        query: { type: "string", description: "What the screen needs, in natural language, e.g. \"pick a date range\"." },
+        limit: { type: "integer", minimum: 1, maximum: 20, default: 5, description: "Maximum number of families to return, 1 to 20." },
+        collection: { type: "string", description: "Only search this collection id (core, media, geolocation, conversation, analytics...). Get the ids from refy_collections." },
         version: VERSION,
       },
       required: ["query"],
@@ -230,9 +230,17 @@ const TOOLS = [
   },
   {
     name: "refy_component",
-    title: "Ler a API de uma família",
-    description: "Devolve a API real (props, tipos, obrigatórias), exemplos de código, uso, alternativas e teclado de uma família ou de um membro documentado (ex.: Button, CardHeader, D3Chart).",
-    inputSchema: { type: "object", properties: { name: { type: "string" }, version: VERSION }, required: ["name"] },
+    title: "Read a component's API",
+    description:
+      "Returns the real API of one refy component family or documented member (e.g. Button, CardHeader, D3Chart): props with types and which are required, code examples, usage guidance, alternatives, keyboard behavior, maturity and React Native support. Call it after refy_search picks a family and before writing code, so props come from the API and not from memory. To find a family by need, use refy_search; to check code you already wrote, use refy_validate. Read-only. An unknown name returns an error with the closest family names; a member shared by several families asks for the family name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Family id or documented member name, e.g. Button, Combobox, CardHeader. Case-insensitive." },
+        version: VERSION,
+      },
+      required: ["name"],
+    },
     run: ({ name, version }) => {
       const context = contextFor(version);
       const { component, member } = findComponent(String(name), context);
@@ -241,9 +249,16 @@ const TOOLS = [
   },
   {
     name: "refy_collections",
-    title: "Listar coleções",
-    description: "Lista as coleções do catálogo (core e especializadas) com os membros reais de cada uma.",
-    inputSchema: { type: "object", properties: { query: { type: "string" }, version: VERSION } },
+    title: "List component collections",
+    description:
+      "Lists the collections of the refy catalog (core plus specialized ones such as media, geolocation, conversation and analytics) with the id, label, description and the families that belong to each. Use it to see what the library covers or to get a collection id for the collection filter of refy_search. To find a component for a specific need, use refy_search instead; for one family's props, use refy_component. Read-only. With no query it returns every collection; a query that matches nothing returns an empty list.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Optional text to filter collections by id, label, description or keywords, e.g. \"map\". Leave empty to list all." },
+        version: VERSION,
+      },
+    },
     run: ({ query = "", version }) => {
       const { catalog, header } = contextFor(version);
       const wanted = normalize(query);
@@ -256,16 +271,16 @@ const TOOLS = [
   },
   {
     name: "refy_validate",
-    title: "Validar uso dos componentes",
+    title: "Check screen code against refy",
     description:
-      "Confere código de tela contra o contrato do Refy: props obrigatórias, valores fora da união aceita, props fora da API, controles HTML crus, cor/fonte literal e import interno. Recebe o código (code) ou caminhos do projeto (files).",
+      "Checks screen code that uses refy against the real component API and the library rules: missing required props, values outside an accepted union, props the component does not have, raw HTML controls where a refy component exists, literal colors or fonts instead of theme tokens, and imports from internal paths. Returns a list of findings with line, rule and fix; an empty list means the code passed. Call it after writing or changing a screen, and fix every finding before showing the result. It checks code only; to check a theme object, use refy_theme_validate. Read-only: it never edits files. Takes the screen code in code or project paths in files.",
     inputSchema: {
       type: "object",
       properties: {
-        code: { type: "string", description: "Código da tela (TSX/JSX/TS/JS/CSS)." },
-        filename: { type: "string", description: "Nome do arquivo do código, define a linguagem. Padrão: Tela.tsx." },
-        files: { type: "array", items: { type: "string" }, description: "Caminhos dentro do projeto atual, no lugar de code." },
-        theme: { type: "object", description: "Tema do projeto (RefyTheme, ou objeto com vários temas). Tokens declarados nele não geram unverified-token. Com files, sem theme, vale o theme.json da raiz do projeto." },
+        code: { type: "string", description: "Source of the screen to check (TSX, JSX, TS, JS or CSS). Required unless files is given." },
+        filename: { type: "string", description: "File name for code; its extension sets the language. Defaults to a .tsx file." },
+        files: { type: "array", items: { type: "string" }, description: "Paths inside the current project to check instead of code." },
+        theme: { type: "object", description: "The project's theme (a RefyTheme, or an object holding several themes). Tokens it declares are not reported as unverified. With files and no theme, the project's root theme.json is used." },
         version: VERSION,
       },
     },
@@ -273,21 +288,21 @@ const TOOLS = [
   },
   {
     name: "refy_theme_generate",
-    title: "Gerar tema",
+    title: "Generate a theme",
     description:
-      "Gera um tema completo (claro e escuro) a partir da cor primária, com raio, densidade e fontes opcionais. O tema sai no formato do ThemeProvider e já conferido: tokens reconhecidos, referências e contraste AA.",
+      "Generates a complete refy theme, light and dark, from one primary color plus optional corner radius, density and fonts. Returns the theme object for ThemeProvider, already checked for known tokens, resolvable references and WCAG AA contrast, plus how to use it and its limits. Use it to give a product its own look from a brand color. To copy the look of an existing website, use refy_theme_extract; to check a theme someone wrote by hand, use refy_theme_validate. Read-only: it returns the theme and writes nothing. An invalid name or color returns an error.",
     inputSchema: {
       type: "object",
       properties: {
-        name: { type: "string", description: "Identificador: minúsculas, números e hífen." },
-        label: { type: "string", description: "Nome de exibição." },
-        description: { type: "string" },
-        primary: { type: "string", description: "Cor primária em hexadecimal, ex.: #2163ad." },
-        radius: { type: "string", enum: ["sharp", "default", "round"] },
-        density: { type: "string", enum: ["compact", "default", "comfortable"] },
-        fontBody: { type: "string" },
-        fontHeading: { type: "string" },
-        fontMono: { type: "string" },
+        name: { type: "string", description: "Theme id: lowercase letters, digits and hyphens, e.g. acme." },
+        label: { type: "string", description: "Display name shown in theme pickers. Defaults to the name." },
+        description: { type: "string", description: "One sentence about the theme, shown next to the label." },
+        primary: { type: "string", description: "Primary brand color in hex, e.g. #2163ad." },
+        radius: { type: "string", enum: ["sharp", "default", "round"], description: "Corner shape: sharp, default or round." },
+        density: { type: "string", enum: ["compact", "default", "comfortable"], description: "Spacing and control size: compact, default or comfortable." },
+        fontBody: { type: "string", description: "CSS font family for body text, e.g. Inter." },
+        fontHeading: { type: "string", description: "CSS font family for headings. Defaults to fontBody." },
+        fontMono: { type: "string", description: "CSS font family for code." },
       },
       required: ["name", "primary"],
     },
@@ -303,35 +318,35 @@ const TOOLS = [
   },
   {
     name: "refy_theme_extract",
-    title: "Tema a partir de um site",
+    title: "Extract a theme from a website",
     description:
-      "Lê cores, fontes e raios de um site e monta um tema do Refy (claro e escuro) já conferido em contraste AA, com a razão de cada escolha. Recebe url (lê pelo Playwright do projeto, se houver, ou pelo HTML/CSS servido), html/css, ou observations da sonda refy://theme-probe rodada no navegador do agente, que é a leitura mais fiel para site montado por JavaScript.",
+      "Reads the colors, fonts and corner radii of a public website and builds a refy theme, light and dark, checked for WCAG AA contrast, with the evidence behind each choice. Use it when someone wants their product to look like a site they like. To start from a single brand color instead, use refy_theme_generate. Takes url (read with the project's Playwright when available, otherwise from the served HTML and CSS), or html and css, or observations from the refy://theme-probe script run in the agent's browser, which is the most faithful reading for sites built with JavaScript. Read-only: it fetches the page and returns the theme without writing files. The colors and fonts belong to the site's owner, so use the result as a starting point. An unreachable site returns an error.",
     inputSchema: {
       type: "object",
       properties: {
-        url: { type: "string", description: "Endereço público do site, http ou https." },
-        html: { type: "string", description: "HTML da página, no lugar de url." },
-        css: { type: "array", items: { type: "string" }, description: "Folhas de estilo, no lugar de url." },
-        observations: { type: "array", items: { type: "object" }, description: "Saída da sonda refy://theme-probe (campo observations)." },
-        name: { type: "string", description: "Identificador do tema: minúsculas, números e hífen. Padrão: o domínio." },
-        label: { type: "string" },
-        description: { type: "string" },
-        browser: { type: "string", enum: ["auto", "never"], description: "auto tenta o Playwright do projeto antes do HTML servido." },
+        url: { type: "string", description: "Public address of the site, http or https." },
+        html: { type: "string", description: "Page HTML, instead of url." },
+        css: { type: "array", items: { type: "string" }, description: "Stylesheet contents, instead of url." },
+        observations: { type: "array", items: { type: "object" }, description: "The observations field returned by the refy://theme-probe script." },
+        name: { type: "string", description: "Theme id: lowercase letters, digits and hyphens. Defaults to the site's domain." },
+        label: { type: "string", description: "Display name shown in theme pickers. Defaults to the name." },
+        description: { type: "string", description: "One sentence about the theme, shown next to the label." },
+        browser: { type: "string", enum: ["auto", "never"], description: "auto tries the project's Playwright before the served HTML; never reads only the served HTML." },
       },
     },
     run: extractTheme,
   },
   {
     name: "refy_compare",
-    title: "Comparar tela com o original",
+    title: "Compare a screen with the original",
     description:
-      "Compara duas capturas PNG do mesmo tamanho (o original e a tela feita com o Refy) e devolve a porcentagem de pixels diferentes, as regiões que mais diferem (posição em pixels) e uma imagem de diferença com o que mudou em vermelho. Use para reproduzir uma tela até ficar igual.",
+      "Compares two PNG screenshots of the same size, the original and the screen rebuilt with refy, and returns the percentage of different pixels, the regions that differ most (pixel positions) and the path of a diff image with the changes in red. Use it in a loop to rebuild an existing screen until it matches. It compares images only; to check the code, use refy_validate. Reads files only inside the project or the temp folder and writes the diff image to the temp folder. Different sizes or a path outside those folders return an error.",
     inputSchema: {
       type: "object",
       properties: {
-        original: { type: "string", description: "Captura do original (PNG), dentro do projeto ou da pasta temporária." },
-        candidate: { type: "string", description: "Captura da tela feita com o Refy, no mesmo tamanho e escala." },
-        threshold: { type: "integer", minimum: 0, maximum: 255, default: 24, description: "Quanto um canal pode variar sem contar como diferença." },
+        original: { type: "string", description: "Path of the original screenshot (PNG), inside the project or the temp folder." },
+        candidate: { type: "string", description: "Path of the screenshot of the refy screen, same size and scale as the original." },
+        threshold: { type: "integer", minimum: 0, maximum: 255, default: 24, description: "How much a color channel may vary, 0 to 255, before a pixel counts as different." },
       },
       required: ["original", "candidate"],
     },
@@ -356,9 +371,14 @@ const TOOLS = [
   },
   {
     name: "refy_theme_validate",
-    title: "Validar tema",
-    description: "Confere um tema (objeto do ThemeProvider) contra o contrato dos temas do Refy: tokens reconhecidos, label, referências resolvíveis e contraste AA de texto, estado e marca, no claro e no escuro.",
-    inputSchema: { type: "object", properties: { theme: { type: "object" } }, required: ["theme"] },
+    title: "Check a theme",
+    description:
+      "Checks a theme object for refy's ThemeProvider against the theme contract: every token is one refy knows, the label exists, references resolve, and text, state and brand colors meet WCAG AA contrast in light and dark mode. Returns whether it passed and each problem with the token and the fix. Use it after editing a theme by hand or before shipping one. Themes from refy_theme_generate and refy_theme_extract are already checked; to check screen code, use refy_validate. Read-only: it never changes the theme.",
+    inputSchema: {
+      type: "object",
+      properties: { theme: { type: "object", description: "The theme object exactly as passed to ThemeProvider." } },
+      required: ["theme"],
+    },
     run: ({ theme }) => ({ ...header, ...validateTheme(theme, themeContext) }),
   },
 ];
@@ -394,7 +414,7 @@ const RESOURCES = [
 const componentUri = /^refy:\/\/component\/([\w-]+)$/;
 
 const SERVER_INSTRUCTIONS =
-  "Refy é um design system. Para montar tela: refy_search com a necessidade, refy_component na família escolhida, escreva o código, refy_validate no resultado. Para identidade visual: refy_theme_generate e refy_theme_validate; para partir de um site, refy_theme_extract. Cor, fonte e raio vêm do tema, nunca de CSS solto.";
+  "refy is a design system for web and React Native. To build a screen: refy_search with the need, refy_component for the chosen family, write the code, then refy_validate on the result. For the visual identity: refy_theme_generate and refy_theme_validate; to start from a website, refy_theme_extract. Color, font and radius come from the theme, never from loose CSS.";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 // Ferramenta no remoto: sem as que dependem do computador de quem usa, e sem o campo files.
@@ -403,16 +423,16 @@ function toolsFor(mode) {
   return TOOLS.filter((t) => t.name !== "refy_compare").map((t) => {
     if (t.name === "refy_validate") {
       const { files, ...properties } = t.inputSchema.properties;
-      return { ...t, description: t.description.replace(" Recebe o código (code) ou caminhos do projeto (files).", " Recebe o código da tela em code."), inputSchema: { ...t.inputSchema, properties, required: ["code"] } };
+      return { ...t, description: t.description.replace(" Takes the screen code in code or project paths in files.", " Takes the screen code in code."), inputSchema: { ...t.inputSchema, properties, required: ["code"] } };
     }
     if (t.name === "refy_theme_extract") {
       const { browser, ...properties } = t.inputSchema.properties;
-      return { ...t, description: t.description.replace("Recebe url (lê pelo Playwright do projeto, se houver, ou pelo HTML/CSS servido)", "Recebe url (lê o HTML e o CSS servidos)"), inputSchema: { ...t.inputSchema, properties } };
+      return { ...t, description: t.description.replace("Takes url (read with the project's Playwright when available, otherwise from the served HTML and CSS)", "Takes url (read from the served HTML and CSS)"), inputSchema: { ...t.inputSchema, properties } };
     }
     return t;
   });
 }
-const REMOTE_NOTE = " Este é o servidor remoto: não lê arquivos da máquina de quem usa; passe o código em refy_validate.";
+const REMOTE_NOTE = " This is the remote server: it cannot read files on the user's machine, so pass the code to refy_validate.";
 
 /** Responde uma mensagem JSON-RPC já interpretada. `mode.remote` liga as restrições do servidor por HTTP. */
 export async function handle(message, mode = LOCAL) {

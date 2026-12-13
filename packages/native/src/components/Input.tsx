@@ -5,6 +5,7 @@ import type { InputCoreProps } from "@refy-design/web/contracts";
 import { useRefy } from "../theme";
 import { renderText } from "../primitives";
 import { FieldShell, surfaceStyle } from "./Field";
+import { GlassFill, useMaterial } from "../material";
 
 export interface InputProps extends InputCoreProps, Omit<TextInputProps, "style"> {
   disabled?: boolean;
@@ -20,11 +21,13 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
   const [focused, setFocused] = useState(false);
   const labelId = useId();
   const height = t.pick<number>("--field-height", 38);
+  const glass = useMaterial() === "glass";
   const inline = t.pick<number>("--field-padding-inline", 12);
   const affixText = { color: t.pick<string>("--ink-3"), fontSize: t.pick<number>("--text-xs"), ...t.font(["--interface-detail-font", "--font-mono"], "--weight-regular") };
   return (
     <FieldShell label={label} labelId={labelId} hint={hint} error={error} block={block}>
-      <View style={[surfaceStyle(t, { focused, error: Boolean(error), disabled }), { flexDirection: "row", alignItems: "center", gap: 8, height, paddingHorizontal: inline }]}>
+      <View style={[surfaceStyle(t, { focused, error: Boolean(error), disabled, glass }), { flexDirection: "row", alignItems: "center", gap: 8, height, paddingHorizontal: inline }]}>
+        {glass && <GlassFill kind="field" radius={t.pick<number>("--field-radius", "--radius-default")} />}
         {prefix != null && (
           <View style={{ alignSelf: "stretch", justifyContent: "center", marginLeft: -inline, paddingHorizontal: t.pick<number>("--space-3"), borderRightWidth: 1, borderRightColor: t.pick<string>("--line"), backgroundColor: t.pick<string>("--surface-2"), borderTopLeftRadius: t.pick<number>("--radius-default") - 1, borderBottomLeftRadius: t.pick<number>("--radius-default") - 1 }}>
             {renderText(prefix, { ...affixText, color: t.pick<string>("--ink-2"), ...t.font(["--interface-detail-font", "--font-mono"], "--weight-medium") })}

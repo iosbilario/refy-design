@@ -30,6 +30,28 @@ export default function App() {
 
 Peers: `react` 19.1+, `react-native` 0.76+ (a nova arquitetura, por causa de `boxShadow`) e `react-native-svg` 15+.
 
+## Tema de vidro
+
+Um tema com `"material": "glass"` (o `vidro.json` da web) desenha vidro em Button, Card, Input, Segmented, Switch, Checkbox, Slider, Modal, Menu, Popover e nas outras superfícies flutuantes, Toast e Accordion. Sem nada a mais, o vidro é fosco: tinta translúcida, linha e sombra.
+
+Para o vidro de verdade (o shader de lente da web: a tela de trás dobrada, fosca e tingida, com a luz da borda e a mola do toque), instale o Skia e envolva a tela em `GlassBackdrop`:
+
+```sh
+npx expo install @shopify/react-native-skia react-native-reanimated react-native-worklets
+```
+
+```tsx
+import { GlassBackdrop, useGlassBackdrop } from "@refy-design/mobile/glass";
+
+<RefyProvider theme={vidro}>
+  <GlassBackdrop>{/* a tela */}</GlassBackdrop>
+</RefyProvider>
+```
+
+O Skia 2.2 carrega o `react-native-reanimated` ao ser importado; sem ele o app abre com tela vermelha. O Expo Go 54 já traz os três.
+
+O fundo é uma foto da tela tirada ao montar e ao mudar de tamanho. Depois de rolar ou trocar o conteúdo, chame a função de `useGlassBackdrop()` para tirar outra.
+
 ## Componentes
 
 Avatar, Badge, BrandLogo, Button, Card, CardHeader, Chip, ChoiceCard, ChoiceCardGroup, ConnectorCard, D3Chart (line e area), EmptyState, Fab, IconButton, Input, Item, Modal, OAuthButton, PageHeader, ProgressBar, ScrollArea, Segmented, Select, SettingRow, SettingRowGroup, Stat, StatGroup, Tabs, Textarea, Toast, ToastRegion e WizardStepper.
@@ -44,7 +66,7 @@ O que muda em relação à web está em [DIVERGENCIAS.md](DIVERGENCIAS.md).
 npm install
 npm run typecheck   # tsc, inclui test/contract-types.ts
 npm test            # jest: galeria inteira em 5 temas (mais 2 com REFY_EXTRA_THEME), acessibilidade, paridade com a web
-npm run build       # dist/index.js e dist/types, com contratos e tokens embutidos
+npm run build       # dist/index.js, dist/glass.js e dist/types, com contratos e tokens embutidos
 ```
 
 - `test/contract-types.ts`: cada componente nativo implementa o contrato da web com os mesmos tipos. Tem um controle negativo que precisa falhar.

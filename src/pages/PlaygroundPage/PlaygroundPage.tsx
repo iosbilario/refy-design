@@ -46,7 +46,6 @@ export type PlaygroundViewport = "desktop" | "tablet" | "mobile";
 export const viewportWidths: Record<PlaygroundViewport, string> = { desktop: "100%", tablet: "768px", mobile: "390px" };
 
 // The Playground page itself always wears the approved Refy theme; the chosen theme only exists inside the preview.
-const chromeTheme = resolveTheme(defaultConfig);
 
 export function PlaygroundPage({
   config,
@@ -121,7 +120,7 @@ export function PlaygroundPage({
   const width = viewportWidths[viewport];
   const legacy = !["theme", "components", "blocks", "typography"].includes(view) || (view === "components" && componentPreview);
   return (
-    <ThemeProvider isolate theme={chromeTheme} mode={chromeMode} className={styles.workbench} data-testid="theme-workbench">
+    <ThemeProvider isolate theme={theme} mode={chromeMode} className={styles.workbench} data-testid="theme-workbench">
       <ThemeProvider isolate theme={theme} mode={config.theme} hidden aria-hidden="true">
         <div ref={probe} />
       </ThemeProvider>
@@ -312,7 +311,7 @@ export function StandalonePlayground({
         onChange={(patch) => setConfig((current) => changeConfig(current, patch))}
         onStartDefault={() => (config.customTheme ? setConfirmDefault(true) : startDefault())}
       />
-      <ThemeProvider isolate theme={chromeTheme} mode={chromeMode}>
+      <ThemeProvider isolate theme={resolveTheme(config)} mode={chromeMode}>
         <Modal
           open={confirmDefault}
           onClose={() => setConfirmDefault(false)}

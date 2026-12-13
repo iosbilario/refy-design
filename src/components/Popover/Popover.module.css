@@ -10,7 +10,7 @@
   padding: 14px 16px;
   background: var(--surface, var(--surface-container));
   border: var(--surface-border-width, 1px) solid var(--line, var(--surface-container-high));
-  border-radius: var(--radius-default);
+  border-radius: var(--popover-radius, var(--radius-default));
   box-shadow: var(--elev-3);
   font-family: var(--font-body);
   font-size: var(--text-sm);

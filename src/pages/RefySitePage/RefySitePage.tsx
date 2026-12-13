@@ -52,12 +52,12 @@ import { SiteThemeContext } from "./platform";
 import { SiteLocaleProvider, canonicalPath, flags, htmlLang, localeNames, localePath, locales, prefetchReferenceText, stripLocale, useReferenceText, useSiteLocale, useText, useTr } from "./i18n";
 import type { Locale } from "./i18n";
 import { homeSeo } from "./seo";
-import { packageName, packagePublished, packageVersion } from "./packageRelease";
-import { DocsPage, docGroupLabel, docTopics, localizedDocPages } from "./SiteDocs";
+import { installCommands, packageName, packagePublished, packageVersion } from "./packageRelease";
+import { DocsPage, docGroupLabel, docTopics, localizedDocPages, siteNavGroups } from "./SiteDocs";
 import { HeroWords, ManifestoScene, ShowcaseReel, ThemeScroll, heroText, playWords } from "./SiteHome";
 import type { DocTopic } from "./SiteDocs";
 import { ProjectPage, projectDescription, projectGroupLabel, projectLabel } from "./SiteProject";
-import { AiGuidePage, aiHref, aiNavLinks, aiPagesLabel, aiTopics, localizedAiPages } from "./SiteAI";
+import { AiGuidePage, StoreButtons, aiHref, aiNavLinks, aiTopics, localizedAiPages } from "./SiteAI";
 import type { AiTopic } from "./SiteAI";
 import {
   areaIcons,
@@ -130,6 +130,7 @@ const cta = {
   github: { pt: "Ver no GitHub ↗", en: "View on GitHub ↗", es: "Ver en GitHub ↗" },
   test: { pt: "Testar no Playground →", en: "Try it in Playground →", es: "Probar en el Playground →" },
   install: { pt: "Instalar no projeto", en: "Install in your project", es: "Instalar en el proyecto" },
+  command: { pt: "Instalar", en: "Install", es: "Instalar" },
 };
 const pathFor = (page: SitePage, component: string, template: string, doc: DocTopic = "primeiros-passos", collection = "core", ai?: AiTopic) =>
   page === "collection" ? `/componentes/colecoes/${collection}` : page === "accordion" ? `/componentes/${familySlug(component)}` : page === "blocks" ? (template ? `/templates/${template}` : "/templates") : page === "docs" ? `/docs/${doc}` : page === "ai" ? aiHref(ai) : pagePaths[page];
@@ -312,6 +313,10 @@ function Home({
                 {t(cta.github)}
               </Button>
             )}
+            {/* O comando à vista, como na Instalação: quem já sabe o que quer copia daqui. */}
+            <div className={styles.heroInstall}>
+              <CodeBlock language="bash" label={t(cta.command)} code={installCommands.npm} />
+            </div>
           </>
         }
       />
@@ -626,7 +631,7 @@ function AIPage({ navigate, go, config }: { navigate: (page: SitePage) => void; 
             label={t({ pt: "Guia para IAs", en: "Guide for AI", es: "Guía para IAs" })}
             activeHref={aiHref()}
             groups={[
-              { title: aiPagesLabel(locale), items: aiNavLinks(locale) },
+              ...siteNavGroups(locale),
               { title: t({ pt: "Nesta página", en: "On this page", es: "En esta página" }), items: aiNavItems.map((item) => ({ ...item, label: t(item.label) })) },
             ]}
             renderLink={(item, props) => item.href.startsWith("#")
@@ -657,6 +662,14 @@ function AIPage({ navigate, go, config }: { navigate: (page: SitePage) => void; 
           <p>{t({ pt: "Componentes, contratos e exemplos para orientar a construção de interfaces.", en: "Components, contracts and examples to guide how interfaces are built.", es: "Componentes, contratos y ejemplos para guiar la construcción de interfaces." })}</p>
           {copyState && <p role="status">{copyState}</p>}
         </header>
+        <section className={styles.aiStores} aria-labelledby="ai-stores">
+          <h2 id="ai-stores" className={styles.aiCardTitle}>{t({ pt: "No Claude e no ChatGPT", en: "In Claude and ChatGPT", es: "En Claude y ChatGPT" })}</h2>
+          <p>{t({ pt: "O refy está nas lojas oficiais. Adicione e peça a tela na conversa, sem instalar nada.", en: "refy is in the official stores. Add it and ask for the screen in the chat, with nothing to install.", es: "refy está en las tiendas oficiales. Agrégalo y pide la pantalla en la conversación, sin instalar nada." })}</p>
+          <StoreButtons
+            claude={t({ pt: "Adicionar ao Claude", en: "Add to Claude", es: "Agregar a Claude" })}
+            chatgpt={t({ pt: "Adicionar ao ChatGPT", en: "Add to ChatGPT", es: "Agregar a ChatGPT" })}
+          />
+        </section>
         <div className={styles.aiTop}>
           <ol id="rules" className={styles.aiRules}>
             {t({

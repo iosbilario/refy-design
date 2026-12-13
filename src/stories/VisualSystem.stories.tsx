@@ -53,7 +53,7 @@ function Overview({
 }) {
   return (
     <main className={styles.page}>
-      <Intro title="Refy Design System">
+      <Intro title="refy design system">
         Componentes reutilizáveis, uma linguagem visual consistente e liberdade
         para criar a identidade de cada aplicação.
       </Intro>

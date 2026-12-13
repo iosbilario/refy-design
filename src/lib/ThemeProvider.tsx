@@ -1,36 +1,13 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import "../styles/scoped.css";
 import "../styles/motion.css";
 
-/** editorial is retained for existing consumers; new interfaces use light, dark or system. */
-export type ThemeMode = "light" | "dark" | "system" | "editorial";
-export type ThemeTokens = Partial<Record<`--${string}`, string | number>>;
-export interface RefyTheme {
-  /** Identificador da aplicação; não controla o modo. */
-  name: string;
-  /** Nome de exibição do tema (seletores, documentação). */
-  label?: string;
-  /** Descrição curta do tema. */
-  description?: string;
-  /** Conjunto de fontes com que o tema foi desenhado (chave de `fontSets`). */
-  fonts?: string;
-  /** Posição na vitrine de temas do site; sem o campo, não aparece. */
-  featured?: number;
-  tokens?: ThemeTokens;
-  modes?: Partial<Record<ThemeMode, ThemeTokens>>;
-}
-interface ThemeScope {
-  theme?: RefyTheme;
-  mode: ThemeMode;
-  portal: HTMLDivElement | null;
-  /** false só fora de qualquer provider. */
-  nested: boolean;
-  /** Temas aplicados da raiz até este escopo, na ordem em que valem. */
-  chain: RefyTheme[];
-}
-const Context = createContext<ThemeScope>({ mode: "light", portal: null, nested: false, chain: [] });
+export type { ThemeMode, ThemeTokens, RefyTheme } from "./themeScope";
+import type { ThemeMode, ThemeTokens, RefyTheme } from "./themeScope";
+import { Context, useMaterial } from "./themeScope";
+export { useMaterial };
 
 /** `modes[modo]` vence `tokens` dentro de um tema; o tema de dentro vence o de fora. */
 function themeValues(themes: RefyTheme[], mode: string): ThemeTokens {
@@ -82,7 +59,7 @@ export function ThemeProvider({ theme, mode, isolate = false, style, children, .
     }
   }
   return <Context.Provider value={{ theme: identity, mode: appearance, portal, nested: true, chain }}>
-    <div {...rest} data-refy-scope="" data-refy-root={root ? "" : undefined} data-refy-brand={identity?.name ?? "refy"} data-theme={appearance} data-refy-mode-switch={modeChanged ? "" : undefined} data-mode-preference={preference} data-refy-motion={String(variables["--motion-reduced"]) === "1" ? "reduce" : undefined}
+    <div {...rest} data-refy-scope="" data-refy-root={root ? "" : undefined} data-refy-brand={identity?.name ?? "refy"} data-refy-material={identity?.material === "glass" ? "glass" : undefined} data-theme={appearance} data-refy-mode-switch={modeChanged ? "" : undefined} data-mode-preference={preference} data-refy-motion={String(variables["--motion-reduced"]) === "1" ? "reduce" : undefined}
       style={{ ...variables, ...style } as CSSProperties}>
       {children}
       <div ref={setPortal} data-refy-portal="" style={{ display: "contents" }} />

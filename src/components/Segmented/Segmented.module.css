@@ -3,9 +3,9 @@
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface-2, var(--surface-container-low));
+  gap: var(--segmented-gap, 2px);
+  padding: var(--segmented-padding, 3px);
+  background: var(--segmented-background, var(--surface-2, var(--surface-container-low)));
   border: var(--segmented-border-width, var(--control-border-width, 1px)) solid
     var(--line, var(--surface-container-high));
   border-radius: var(--control-group-radius, var(--radius-pill));
@@ -137,3 +137,19 @@
 .sliding.iconOnly {
   height: var(--segmented-height, calc(var(--segment-height, 34px) + 8px));
 }
+
+/* Material vidro: a pílula selecionada é o destaque plano de onde a lente sai e onde ela pousa. */
+:global([data-glass-host]) > .segment { position: relative; }
+:global([data-glass-host]) > .active { background: transparent; box-shadow: none; }
+:global([data-glass-host]) > .segment:hover:not(.active):not(:disabled) { background: transparent; color: var(--ink-1, var(--on-surface)); }
+.glassHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--segment-active-background, var(--surface, var(--surface-container)));
+  box-shadow: var(--elev-1);
+}
+:global([data-glass-moving]) .glassHighlight { opacity: 0; }
+.glassLabel, :global([data-glass-host]) .icon { position: relative; z-index: 20; }
+:global([data-glass-traveling]) .active { color: var(--ink-3, var(--on-surface-variant)); }
+:global([data-glass-moving]) .segment { transition: none; }

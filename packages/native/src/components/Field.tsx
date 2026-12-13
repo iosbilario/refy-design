@@ -29,12 +29,13 @@ export function FieldHelp({ children, error }: { children: ReactNode; error?: bo
   return <Text accessibilityLiveRegion={error ? "polite" : "none"} style={{ ...baseText(t, { size: t.pick<number>("--text-xs"), color: error ? "--critical" : "--ink-3", leading: "--leading-snug" }) }}>{children}</Text>;
 }
 
-export function surfaceStyle(t: RefyContext, { focused, error, disabled }: { focused: boolean; error: boolean; disabled: boolean }): StyleProp<ViewStyle> {
+export function surfaceStyle(t: RefyContext, { focused, error, disabled, glass = false }: { focused: boolean; error: boolean; disabled: boolean; glass?: boolean }): StyleProp<ViewStyle> {
   const ring = error ? `0 0 0 3px ${t.mix(t.pick<string>("--critical"), 20, "transparent")}` : t.pick<string>("--shadow-focus-ring", "none");
   return {
-    backgroundColor: disabled ? t.pick<string>("--surface-2") : t.pick<string>("--field-background", "--surface"),
+    // Vidro: o fundo e a linha de repouso são do vidro; foco e erro continuam com a cor do tema.
+    backgroundColor: glass ? undefined : disabled ? t.pick<string>("--surface-2") : t.pick<string>("--field-background", "--surface"),
     borderWidth: t.pick<number>("--field-border-width", 1),
-    borderColor: error ? t.pick<string>("--critical") : focused ? t.pick<string>("--primary") : t.pick<string>("--field-border", "--outline"),
+    borderColor: error ? t.pick<string>("--critical") : focused ? t.pick<string>("--primary") : glass ? "transparent" : t.pick<string>("--field-border", "--outline"),
     borderRadius: t.pick<number>("--field-radius", "--radius-default"),
     opacity: disabled ? 0.7 : 1,
     // O outline de 2 px com afastamento da web não existe no RN; o anel de foco fica na sombra.

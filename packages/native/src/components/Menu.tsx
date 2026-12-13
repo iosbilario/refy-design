@@ -5,7 +5,7 @@ import type { MenuCoreProps, MenuEntry } from "@refy-design/web/contracts";
 import { useRefy } from "../theme";
 import { AnchoredLayer, panelSurface } from "../overlay";
 import { IconSlot } from "../icon";
-import { renderText } from "../primitives";
+import { paddingFrom, renderText } from "../primitives";
 
 export type { MenuEntry };
 export interface MenuProps extends MenuCoreProps {
@@ -52,7 +52,7 @@ export function Menu({ anchorPoint, matchWidth = false, open, onOpenChange, entr
         label={ariaLabel}
         role="menu"
         scrim={scrim}
-        panelStyle={[panelSurface(t), { minWidth: 200, padding: 6 }]}
+        panelStyle={[panelSurface(t, "--menu-radius"), { minWidth: t.pick<number>("--menu-min-width", 200), padding: 6 }]}
       >
         <ScrollView style={{ flexGrow: 0 }} bounces={false}>
           {entries.map((entry, i) => {
@@ -75,19 +75,18 @@ export function Menu({ anchorPoint, matchWidth = false, open, onOpenChange, entr
                 disabled={entry.disabled}
                 onPress={() => choose(entry)}
                 style={({ pressed }) => ({
-                  minHeight: 44,
+                  minHeight: Math.max(44, t.pick<number>("--menu-item-height", 0)),
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 10,
-                  paddingVertical: t.size("--space-2", 8),
-                  paddingHorizontal: 10,
-                  borderRadius: t.pick<number>("--radius-sm", 4),
+                  ...paddingFrom(t, "--menu-item-padding", [t.size("--space-2", 8), 10]),
+                  borderRadius: t.pick<number>("--menu-item-radius", "--radius-sm", 4),
                   opacity: entry.disabled ? 0.45 : 1,
-                  backgroundColor: pressed && !entry.disabled ? t.mix(ink1, 8, surface) : "transparent",
+                  backgroundColor: pressed && !entry.disabled ? t.pick<string>("--menu-item-active-background", t.mix(ink1, 8, surface)) : "transparent",
                 })}
               >
                 {entry.icon != null && <IconSlot size={14} color={color}>{entry.icon}</IconSlot>}
-                <View style={{ flex: 1, minWidth: 0 }}>{renderText(entry.label, { color, fontSize: sm, ...t.font("--font-body", "--weight-regular") })}</View>
+                <View style={{ flex: 1, minWidth: 0 }}>{renderText(entry.label, { color, fontSize: t.pick<number>("--menu-item-size", sm), ...t.font("--font-body", t.pick<number>("--menu-item-weight", "--weight-regular")) })}</View>
                 {entry.meta != null && (typeof entry.meta === "string" || typeof entry.meta === "number"
                   ? <Text style={{ color: ink3, fontSize: 10.5, ...mono }}>{entry.meta}</Text>
                   : entry.meta)}

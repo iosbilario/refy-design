@@ -3,6 +3,7 @@ import type { ViewProps } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop, LinearGradient } from "react-native-svg";
 import type { CardCoreProps, CardHeaderCoreProps, CardTone } from "@refy-design/web/contracts";
 import { RefyScope, useRefy } from "../theme";
+import { GlassFill, GlassNest, useMaterial } from "../material";
 import { baseText, renderText } from "../primitives";
 
 export type { CardTone };
@@ -33,23 +34,27 @@ export function Card({ elevation = 0, padding = "md", tone = "default", children
   const primary = t.pick<string>("--primary");
   const pad = padding === "none" ? 0 : padding === "sm" ? t.pick<number>("--space-3") : t.pick<number>("--card-padding", "--space-5");
   const shadow = elevation > 0 ? t.pick<string>(`--elev-${elevation}`) : undefined;
+  // Vidro (web: Card.tsx): cartão fosco; o invertido tinge com a tinta escura.
+  const glass = useMaterial() === "glass";
+  const radius = t.pick<number>("--card-radius", "--radius-lg-token");
   const body = (
     <View
       {...rest}
       style={[
         {
-          backgroundColor: inverted ? ink : t.pick<string>("--card-background", "--surface"),
-          borderWidth: t.pick<number>("--card-border-width", 1),
+          backgroundColor: glass ? undefined : inverted ? ink : t.pick<string>("--card-background", "--surface"),
+          borderWidth: glass ? 0 : t.pick<number>("--card-border-width", 1),
           borderColor: inverted ? t.mix(white, 12, "transparent") : t.pick<string>("--border"),
-          borderRadius: t.pick<number>("--card-radius", "--radius-lg-token"),
+          borderRadius: radius,
           padding: pad,
-          overflow: inverted ? "hidden" : undefined,
-          boxShadow: shadow,
+          overflow: inverted && !glass ? "hidden" : undefined,
+          boxShadow: glass ? undefined : shadow,
         },
         style,
       ]}
     >
-      {inverted && (
+      {glass && <GlassFill kind="surface" radius={radius} tint={inverted ? ink : undefined} />}
+      {inverted && !glass && (
         <Svg pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} width="100%" height="100%" preserveAspectRatio="none">
           <Defs>
             <LinearGradient id="refy-card-base" x1="0" y1="0" x2="1" y2="1">
@@ -70,7 +75,7 @@ export function Card({ elevation = 0, padding = "md", tone = "default", children
           <Rect width="100%" height="100%" fill="url(#refy-card-glow-b)" />
         </Svg>
       )}
-      {children}
+      {glass ? <GlassNest>{children}</GlassNest> : children}
     </View>
   );
   return inverted ? <RefyScope tokens={invertedTokens(white, t.mix)}>{body}</RefyScope> : body;

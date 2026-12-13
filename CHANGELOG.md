@@ -6,6 +6,33 @@ All notable changes to refy are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- refy.design and the READMEs link to refy in the official stores: the Claude connector directory and the ChatGPT plugin list (also used by Codex). The links sit on For AI, on the Plugin page, in the MCP guide under "Claude, ChatGPT and Gemini on the web" and in the MCP doc.
+- The A2UI playground on refy.design (For AI, A2UI playground): three recorded scenarios drawn with the `@refy-design/a2ui` catalog step by step, with the messages and the data model beside the screen; an editor that redraws the screen from A2UI JSON and shows the validator error; and an instruction, built from the catalog, to paste into any AI and paste its answer back.
+
+### Changed
+
+- The MCP server describes its eight tools and its instructions in English, each with what it does, what it returns, when to use it, which sibling tool to use instead and what it changes; every parameter has a description. Tool names, inputs and results stay the same.
+- refy.design: Quick start opens with a prompt to paste into Claude Code, Codex, Cursor or another coding agent, for Web and Mobile, Web only or Mobile only; the four manual steps stay below it.
+- refy.design: the home hero shows the install command with a copy button, and Docs and For AI share one sidebar, with MCP, Plugin, CLI, A2UI and the A2UI playground in the For AI group.
+- The product is called refy everywhere: the For AI page, the MCP guide, the npm package description and the Storybook no longer say "Refy Design".
+
+## [1.13.0] - 2026-12-10
+
+Mobile: `@refy-design/mobile` follows at 1.5.0 with the same glass material; real glass needs the optional `@shopify/react-native-skia`.
+
+### Added
+
+- Glass material and the Vidro theme. A theme can declare `"material": "glass"`; `src/themes/vidro.json` does. `Button` (except ghost and field), `Card`, `Segmented`, `Switch`, `Checkbox`, `Slider`, `Input`, `Modal`, `Menu`, `Popover`, `Toast` and `Accordion` (plus the other floating surfaces) then draw liquid glass that bends the page behind them, swell under a press, carry the `Segmented` selection as a travelling lens and turn the `Switch` knob into a lens you can drag; the glass of the button that opens a `Menu` or a `Popover` grows into the panel and shrinks back into it. The engine is Liquid Glass UI (MIT, Bilal Abdullah Gürşen), loaded only when a glass theme mounts a component. Without WebGL2 the theme's CSS stays. `Segmented` reads `--segmented-background`, `--segmented-gap` and `--segmented-padding`. In React Native (`@refy-design/mobile`) the same theme draws frosted glass in those components; with `@shopify/react-native-skia` installed (optional) and the screen wrapped in `GlassBackdrop` from `@refy-design/mobile/glass`, the glass bends, frosts and tints a picture of the screen behind it with the web lens shader and the same springs; `Select` opens its list in a glass sheet.
+- In the glass material, `Select`, `Multiselect`, `Combobox`, `PhoneInput`, `Textarea` and the filter `Chip` draw the same glass as `Input`; a selected chip tints its glass with its own fill. A `Menu` or `Popover` opened from a control that is not glass (a ghost button, the `ColorField` swatch) opens as a glass panel instead of growing from nothing.
+
+### Fixed
+
+- Cobalto, Terracota and Fluido no longer show refy's green in code blocks: the accent and the tag colour follow each theme's brand. On refy.design the Playground panel wears the chosen theme too.
+- With a pill field radius (Vidro), an open `Multiselect` or `Combobox` list, `Textarea` and the two-line title of a `KanbanCard` are no longer cut into an oval: their corners stop at the card radius. In Vidro the field shadow is shorter, so stacked fields no longer shade the label below; an invalid field keeps its red ring on the glass; the danger button is red words on a grey glass button; floating panels cover more of the page behind; the top menu marks the current page; and the focus ring of an `Item` row stays inside its corners.
+- In Vidro a `Modal` covers the page behind it, and the fields inside it no longer show that page; floating menus have an outline, so they no longer blend into white cards; and a glass field or button at full width no longer makes the page scroll sideways on a phone. The label of a medium `ScoreGauge` fits inside its ring in every theme.
+
 ## [1.12.0] - 2026-12-03
 
 Mobile: `@refy-design/mobile` follows at 1.4.0 with the same `VoiceRecorder` variant.
@@ -364,7 +391,8 @@ First public version.
 
 - `ContentCard` (and its old name `PropertyCard`): `address`, `price` and `priceSuffix` still work and may be removed from 2.0.0 on. Use `subtitle`, `value` and `valueSuffix`.
 
-[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.9.5...v1.10.0

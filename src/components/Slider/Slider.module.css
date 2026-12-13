@@ -128,3 +128,11 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* Material vidro: o canvas desenha trilho, preenchimento e lente; o CSS fica para quando não há WebGL2.
+   O thumb some do olho e continua no foco e no leitor de tela. */
+.glass .track, .glass .fill { height: 12px; }
+.glass[data-glass-ready] .track,
+.glass[data-glass-ready] .fill { visibility: hidden; }
+.glass[data-glass-ready] .thumb { background: transparent; border-color: transparent; box-shadow: none; width: 66px; height: 34px; }
+.glass[data-glass-ready] .thumb:focus-visible { box-shadow: var(--shadow-focus-ring); }

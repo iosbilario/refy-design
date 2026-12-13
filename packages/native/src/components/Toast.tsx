@@ -6,6 +6,8 @@ import type { ToastCoreProps, ToastData, ToastRegionCoreProps, ToastTone } from 
 import { useRefy } from "../theme";
 import { useReducedMotion } from "../hooks";
 import { hitSlopFor } from "../primitives";
+import { GlassFill, useMaterial } from "../material";
+import { useNativeFlush } from "../nativeFlush";
 
 export type { ToastData, ToastTone };
 export interface ToastProps extends ToastCoreProps, Omit<ViewProps, "children" | "id"> {
@@ -69,10 +71,15 @@ export function Toast({ id, title, description, tone = "default", action, durati
     };
   }, [id, duration, paused, closing, screenReader, !!onDismiss]);
 
+  // Entrada e saída chegam por animação e timer: o empurrão nativo leva o fim delas à tela do iPhone.
+  const flush = useNativeFlush(closing);
   const requestDismiss = () => { if (!closing && dismiss.current) setClosing(true); };
-  const surface = t.pick<string>("--surface", "--on-surface");
-  const actionColor = t.pick<string>("--notification-action-color", "--surface");
-  const iconColor = tone === "danger" ? t.pick<string>("--notification-danger-color", "--surface") : actionColor;
+  // Vidro (web: Toast.tsx): o aviso é vidro claro, ou escuro no modo escuro, com o texto do tema.
+  const glass = useMaterial() === "glass";
+  const surface = glass ? t.pick<string>("--ink-1") : t.pick<string>("--surface", "--on-surface");
+  const actionColor = glass ? t.pick<string>("--primary") : t.pick<string>("--notification-action-color", "--surface");
+  const iconColor = tone === "danger" ? (glass ? t.pick<string>("--critical") : t.pick<string>("--notification-danger-color", "--surface")) : actionColor;
+  const radius = t.pick<number>("--toast-radius", "--radius-default", 6);
   const sm = t.size("--text-sm", 13);
   const xs = t.size("--text-xs", 12);
   const limit = screenWidth - 32;
@@ -94,13 +101,15 @@ export function Toast({ id, title, description, tone = "default", action, durati
         maxWidth: Math.min(420, limit),
         paddingVertical: t.size("--space-3", 12),
         paddingHorizontal: t.size("--space-4", 16),
-        backgroundColor: t.pick<string>("--ink-1", "--surface-container-highest"),
-        borderRadius: t.pick<number>("--radius-default", 6),
-        boxShadow: t.pick<string>("--elev-4", "") || undefined,
+        backgroundColor: glass ? undefined : t.pick<string>("--ink-1", "--surface-container-highest"),
+        borderRadius: radius,
+        boxShadow: glass ? undefined : t.pick<string>("--elev-4", "") || undefined,
         opacity: enter,
         transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [fromTop ? -8 : 8, 0] }) }],
       }, style]}
     >
+      {glass && <GlassFill kind="toast" radius={radius} />}
+      {flush}
       {tone !== "default" && <View style={{ marginTop: 1 }}><ToneIcon tone={tone} color={iconColor} /></View>}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: surface, fontSize: sm, ...t.font("--font-body", "--weight-semi") }}>{title}</Text>
