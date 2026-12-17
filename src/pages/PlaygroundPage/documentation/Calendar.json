@@ -182,6 +182,12 @@
       "label": "Week starts Monday",
       "description": "Week starting on Monday.",
       "code": "import { Calendar } from '@refy-design/web';\nimport type { ComponentProps } from 'react';\nexport function Example() {\n  const args: Pick<\n    ComponentProps<typeof Calendar>,\n    'mode' | 'weekStartsOn' | 'defaultValue'\n  > = { mode: 'single', weekStartsOn: 1, defaultValue: new Date() };\n  return <Calendar {...args} />;\n}"
+    },
+    {
+      "id": "CompactMonthLabel",
+      "label": "Compact month label",
+      "description": "Compact month label: month and year only, without the connector the long format adds in some languages.",
+      "code": "import { Calendar } from '@refy-design/web';\nimport type { ComponentProps } from 'react';\nexport function Example() {\n  const args: Pick<\n    ComponentProps<typeof Calendar>,\n    'mode' | 'locale' | 'monthLabelStyle' | 'defaultValue'\n  > = {\n    mode: 'single',\n    locale: 'pt-BR',\n    monthLabelStyle: 'compact',\n    defaultValue: new Date(2026, 9, 14),\n  };\n  return <Calendar {...args} />;\n}"
     }
   ]
 }

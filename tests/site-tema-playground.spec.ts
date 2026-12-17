@@ -99,11 +99,3 @@ test("#8: ação principal amarela com texto branco avisa o contraste ao lado do
   await expect(editor.getByLabel("Texto da ação em hexadecimal")).toHaveValue("#000000");
   await expect(warning).toHaveCount(0);
 });
-
-test("#10: as fotos da equipe na home dizem de quem são", async ({ page }) => {
-  await page.goto("/");
-  const team = page.getByRole("group", { name: "3 pessoas" }).first();
-  await expect(team.getByRole("img", { name: "Rui Costa" })).toBeAttached({ timeout: 30000 });
-  await expect(team.getByRole("img", { name: "Ana Lima" })).toBeAttached();
-  await expect(team.getByRole("img", { name: "Leo Melo" })).toBeAttached();
-});

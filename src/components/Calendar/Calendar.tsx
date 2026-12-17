@@ -222,8 +222,10 @@ export function Calendar({
           {weekdays.map((w, i) => <span key={i} className={styles.weekday}>{w}</span>)}
         </div>
 
-        <div className={styles.grid} role="grid" onKeyDown={onKeyDown}>
-          {cells.map((d) => {
+        <div className={styles.grid} role="grid" aria-label={monthLabel} onKeyDown={onKeyDown}>
+          {Array.from({ length: cells.length / 7 }, (_, row) => (
+          <div key={row} role="row" className={styles.row}>
+          {cells.slice(row * 7, row * 7 + 7).map((d) => {
             const outside = d.getMonth() !== base.getMonth();
             const disabled = isDisabled(d);
             const isToday = sameDay(d, today);
@@ -256,6 +258,8 @@ export function Calendar({
               </button>
             );
           })}
+          </div>
+          ))}
         </div>
       </div>
     );

@@ -36,7 +36,7 @@
   color: inherit;
 }
 .desktopNav {
-  margin-left: auto;
+  margin-left: 24px;
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -58,9 +58,6 @@
   font-size: var(--text-sm);
   text-decoration: none;
   white-space: nowrap;
-}
-.language {
-  display: flex;
 }
 .drawerSettings {
   display: flex;
@@ -353,9 +350,6 @@
     gap: 0;
   }
 
-  .github {
-    display: none;
-  }
   /* 240px: the nav search keeps 150px of text beside its icon. */
   .docGrid {
     grid-template-columns: 240px minmax(0, 1fr) 180px;
@@ -631,9 +625,6 @@
   max-width: 100%;
 }
 @media (max-width: 640px) {
-  .modeSwitch {
-    display: none;
-  }
   .home .demoGrid > .stack:nth-of-type(2) {
     order: -1;
   }
@@ -648,19 +639,6 @@
   }
 }
 
-.modeSwitch {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  align-self: stretch;
-  padding-inline: 8px 0;
-}
-.github {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-inline-start: 10px;
-}
 .githubLink {
   display: flex;
   align-items: center;
@@ -673,38 +651,12 @@
 .githubLink:hover {
   background: var(--surface-2);
 }
-.starLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.starCount {
-  padding-inline-start: 8px;
-  border-inline-start: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2, var(--ink-1));
-}
-/* Fixed search width: the label and the shortcut never compete for space. */
-.searchContent {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: clamp(118px, calc(16vw - 50px), 154px);
-}
-.searchShortcut {
-  margin-inline-start: auto;
-}
 /* The whole catalog card opens the page. */
 .tile {
   cursor: pointer;
 }
 .tile:hover {
   border-color: var(--line-strong, var(--line));
-}
-@media (max-width: 640px) {
-  .modeSwitch {
-    display: none;
-  }
 }
 
 .heading {
@@ -732,8 +684,6 @@
   }
 }
 
-.searchShortcut { display: inline-flex; }
-@media(max-width:640px) { .searchShortcut { display: none; } }
 
 
 .typeLayout {
@@ -836,53 +786,6 @@
     font-size: 18px;
   }
 }
-
-.installCta {
-  display: flex;
-}
-/* Header breakpoints last, so no later base rule re-shows these controls. */
-@media (max-width: 1310px) {
-  .installCta {
-    display: none;
-  }
-  /* Nothing follows the mode switch any more: drop its trailing divider. */
-  .modeSwitch {
-    border-inline-end: 0;
-  }
-}
-/* Up to 1200px the menu still wrapped even with icon-only search and no Install: switch to the
-   drawer menu (1050px before the Star button). */
-@media (max-width: 1200px) {
-  .desktopNav {
-    display: none;
-  }
-  .mobileMenu {
-    display: inline-flex;
-  }
-}
-/* The Star button takes the room the full search field had: with the five menu items, search,
-   Playground, mode, Star, Install and language in the 1536px header, search keeps only its icon. */
-.searchContent {
-  width: auto;
-}
-.searchText,
-.searchShortcut {
-  display: none;
-}
-/* Up to 1420px the menu still lost its last items: Star drops its word, keeping icon and count. */
-@media (max-width: 1420px) {
-  .starWord {
-    display: none;
-  }
-}
-/* Up to 1360px even the short Star pushed the last menu item to a second line: Install keeps
-   only its icon, so Star stays on the laptop widths (1280, 1366). */
-@media (max-width: 1360px) {
-  .installText {
-    display: none;
-  }
-}
-
 
 /* Catalog card captions (mock 03): name and layer on one line, one-line description. */
 .tileCaption h2,
@@ -1959,6 +1862,16 @@
 .toolName code {
   white-space: nowrap;
 }
+/* Quando usar: tabela de comparação; no celular rola na horizontal em vez de quebrar palavra. */
+.compareTable {
+  overflow-x: auto;
+}
+.compareTable table {
+  min-width: 40rem;
+}
+.compareTable th[scope="row"] {
+  white-space: nowrap;
+}
 /* Começar: os próximos destinos, dois por linha. */
 .docNext {
   display: grid;
@@ -2056,3 +1969,250 @@
 .heroInstall > * {
   width: min(100%, 26rem);
 }
+
+/* Home de 16/12: prompt e npm lado a lado no hero, tela viva com troca de tema, agente, templates e fecho. */
+.heroStart {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  width: min(100%, 52rem);
+  margin: 16px auto 0;
+  text-align: left;
+}
+.heroStartItem {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+.heroStartItem > span {
+  color: var(--ink-3);
+  font: 600 var(--text-sm) / 1.4 var(--font-body);
+}
+.stage {
+  display: grid;
+  gap: 24px;
+}
+.stageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.stageControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.stageFrame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, var(--radius-lg));
+  background: var(--surface-1, var(--surface));
+  box-shadow: var(--shadow-md, none);
+}
+.liveTemplate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--live-width, 1280) / var(--live-height, 800);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.liveTemplate iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--live-width, 1280) * 1px);
+  height: calc(var(--live-height, 800) * 1px);
+  border: 0;
+  transform: scale(var(--live-scale, 0));
+  transform-origin: 0 0;
+}
+.liveTemplate[aria-hidden="true"] iframe {
+  pointer-events: none;
+}
+.landingLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.landingLink {
+  color: var(--primary-ink, var(--primary));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.agentList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, var(--radius-lg));
+}
+.agentList li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 20px;
+}
+.agentList li + li {
+  border-top: 1px solid var(--line);
+}
+.agentList strong {
+  color: var(--ink-1);
+  font: 700 var(--text-base) / 1.3 var(--font-heading);
+}
+.agentList span {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.templatesBlock {
+  display: grid;
+  gap: 32px;
+}
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 32px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.templateGrid li {
+  display: grid;
+  gap: 12px;
+}
+.templateGrid .liveTemplate {
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, var(--radius-lg));
+}
+.templateName {
+  color: var(--ink-1);
+  font: 600 var(--text-base) / 1.3 var(--font-heading);
+  text-decoration: none;
+}
+.templateName:hover {
+  text-decoration: underline;
+}
+.closing {
+  display: grid;
+  gap: 24px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.closing h2 {
+  margin: 0;
+  color: var(--ink-1);
+  font: 800 var(--text-h2) / 1.15 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+.closingList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.closingCard {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, var(--radius-lg));
+  color: var(--ink-1);
+  font: 600 var(--text-base) / 1.3 var(--font-heading);
+  text-decoration: none;
+}
+.closingCard::after {
+  content: "→";
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--primary-ink, var(--primary));
+}
+.closingCard:hover {
+  border-color: var(--primary);
+}
+.closingOpen {
+  margin: 0;
+  color: var(--ink-3);
+}
+.closingOpenLink {
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 960px) {
+  .heroStart,
+  .closingList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agentList li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .agentList span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Header (16/12): logo and menu on the left; on the right the search field, GitHub as an icon,
+   one primary button (Playground) and the color mode as a small icon at the edge. Language lives
+   in the footer and the drawer: the browser and the address already choose it. */
+.headerActions {
+  gap: 12px;
+}
+
+.github,
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.starCount {
+  font-variant-numeric: tabular-nums;
+}
+.searchContent {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 168px;
+}
+.searchShortcut {
+  display: inline-flex;
+  margin-inline-start: auto;
+}
+/* Up to 1200px the menu moves to the drawer. */
+@media (max-width: 1200px) {
+  .desktopNav {
+    display: none;
+  }
+  .mobileMenu {
+    display: inline-flex;
+  }
+}
+@media (max-width: 960px) {
+  .github {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .headerActions {
+    gap: 4px;
+  }
+  .github,
+  .mode {
+    display: none;
+  }
+  .searchShortcut {
+    display: none;
+  }
+}
+

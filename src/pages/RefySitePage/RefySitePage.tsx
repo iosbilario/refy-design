@@ -23,7 +23,6 @@ import {
   Drawer,
   IconButton,
   Input,
-  Divider,
   Item,
   Kbd,
   Menu,
@@ -53,11 +52,11 @@ import { SiteLocaleProvider, canonicalPath, flags, htmlLang, localeNames, locale
 import type { Locale } from "./i18n";
 import { homeSeo } from "./seo";
 import { installCommands, packageName, packagePublished, packageVersion } from "./packageRelease";
-import { DocsPage, docGroupLabel, docTopics, localizedDocPages, siteNavGroups } from "./SiteDocs";
-import { HeroWords, ManifestoScene, ShowcaseReel, ThemeScroll, heroText, playWords } from "./SiteHome";
+import { DocsPage, agentPrompt, docGroupLabel, docTopics, localizedDocPages, siteNavGroups } from "./SiteDocs";
+import { HeroWords, LiveTemplate, heroText, playWords } from "./SiteHome";
 import type { DocTopic } from "./SiteDocs";
 import { ProjectPage, projectDescription, projectGroupLabel, projectLabel } from "./SiteProject";
-import { AiGuidePage, StoreButtons, aiHref, aiNavLinks, aiTopics, localizedAiPages } from "./SiteAI";
+import { AiGuidePage, StoreButtons, aiHref, aiNavLinks, aiTopics, localizedAiPages, storeLinks } from "./SiteAI";
 import type { AiTopic } from "./SiteAI";
 import {
   areaIcons,
@@ -126,7 +125,8 @@ const pageTitles: Record<SitePage, Record<Locale, string>> = {
   maintainer: { pt: "Quem mantém · refy", en: "Maintainers · refy", es: "Quién lo mantiene · refy" },
 };
 const cta = {
-  playground: { pt: "Abrir no Playground →", en: "Open in Playground →", es: "Abrir en el Playground →" },
+  start: { pt: "Começar", en: "Get started", es: "Empezar" },
+  playground: { pt: "Abrir o Playground", en: "Open the Playground", es: "Abrir el Playground" },
   github: { pt: "Ver no GitHub ↗", en: "View on GitHub ↗", es: "Ver en GitHub ↗" },
   test: { pt: "Testar no Playground →", en: "Try it in Playground →", es: "Probar en el Playground →" },
   install: { pt: "Instalar no projeto", en: "Install in your project", es: "Instalar en el proyecto" },
@@ -221,12 +221,18 @@ function LanguageControl({ side = "bottom" }: { side?: "top" | "bottom" }) {
 }
 function ModeControl({ mode, onChange }: { mode: ThemeMode; onChange: (mode: ThemeMode) => void }) {
   const t = useText();
-  // "system" shows the mode the browser resolved; picking one there turns it into an explicit choice.
+  // "system" shows the mode the browser resolved; the button turns it into an explicit choice.
   const resolved = useResolvedMode();
-  return <Segmented label={t({ pt: "Modo de cor", en: "Color mode", es: "Modo de color" })} iconOnly value={mode === "system" ? resolved : mode} onChange={value => onChange(value as ThemeMode)} options={[
-    { value:"light", label:t({ pt: "Ativar modo claro", en: "Switch to light mode", es: "Activar modo claro" }), icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> },
-    { value:"dark", label:t({ pt: "Ativar modo escuro", en: "Switch to dark mode", es: "Activar modo oscuro" }), icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg> },
-  ]} />;
+  const dark = (mode === "system" ? resolved : mode) === "dark";
+  // A ghost Button with only its icon keeps the height of the buttons beside it in any theme.
+  return <Button
+    variant="ghost"
+    aria-label={dark ? t({ pt: "Ativar modo claro", en: "Switch to light mode", es: "Activar modo claro" }) : t({ pt: "Ativar modo escuro", en: "Switch to dark mode", es: "Activar modo oscuro" })}
+    onClick={() => onChange(dark ? "light" : "dark")}
+    leadingIcon={dark
+      ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>}
+  />;
 }
 // Mock 25/10: on the site, the site theme is shown as "Refy"; the base preset becomes "Refy original".
 // The display name comes from the theme file's own `label`.
@@ -235,10 +241,12 @@ function siteSkinLabel(id: string, label: string) {
 }
 function Home({
   navigate,
+  onLink,
   config,
   update,
 }: {
   navigate: (page: SitePage) => void;
+  onLink: (href: string) => void;
   config: PlaygroundConfig;
   update: (patch: Partial<PlaygroundConfig>) => void;
 }) {
@@ -291,38 +299,54 @@ function Home({
       <Hero
         className={styles.hero}
         transitionNames
-        top={
-          <Segmented
-            label={t({ pt: "Tema do site", en: "Site theme", es: "Tema del sitio" })}
-            disabled={!fontsReady}
-            value={config.customTheme ? "" : config.skin}
-            onChange={(value) => switchSkin(value as Skin)}
-            options={heroSkins.map((id) => ({ value: id, label: siteSkinLabel(id, skins[id].label) }))}
-          />
-        }
         title={<HeroWords key={t(heroText.title)} text={t(heroText.title)} />}
         accent="."
         lead={t(heroText.lead)}
         actions={
           <>
-            <Button variant="primary" size="lg" onClick={() => navigate("playground")}>
-              {t(cta.playground)}
+            <Button variant="primary" size="lg" href={localePath(locale, "/docs/primeiros-passos")} onClick={(event) => { event.preventDefault(); onLink("/docs/primeiros-passos"); }}>
+              {t(cta.start)}
             </Button>
-            {githubEnabled && (
-              <Button size="lg" href={githubUrl} target="_blank">
-                {t(cta.github)}
-              </Button>
-            )}
-            {/* O comando à vista, como na Instalação: quem já sabe o que quer copia daqui. */}
-            <div className={styles.heroInstall}>
-              <CodeBlock language="bash" label={t(cta.command)} code={installCommands.npm} />
-            </div>
+            <Button size="lg" onClick={() => navigate("playground")}>{t(cta.playground)}</Button>
+            <HeroStart />
           </>
         }
       />
-      <ShowcaseReel />
-      {!embedded && <LandingSections navigate={navigate} config={config} />}
+      {!embedded && (
+        <LandingSections
+          navigate={navigate}
+          onLink={onLink}
+          config={config}
+          skins={heroSkins}
+          fontsReady={fontsReady}
+          switchSkin={switchSkin}
+        />
+      )}
     </main>
+  );
+}
+/**
+ * Two ways in, side by side: the prompt for a coding agent (HeroUI and a2ui open the same way) and
+ * the npm command for whoever installs by hand. The prompt block shows its first line; the copy
+ * button copies the whole text, the same one in Primeiros passos.
+ */
+function HeroStart() {
+  const t = useText();
+  const { locale } = useSiteLocale();
+  const prompt = agentPrompt(locale, "both", t({ pt: "meu-app", en: "my-app", es: "mi-app" }));
+  return (
+    <div className={styles.heroStart} data-hero-part="">
+      <div className={styles.heroStartItem}>
+        <span>{t({ pt: "Com o seu agente", en: "With your agent", es: "Con tu agente" })}</span>
+        <CodeBlock label={t({ pt: "Prompt para Claude Code, Codex ou Cursor", en: "Prompt for Claude Code, Codex or Cursor", es: "Prompt para Claude Code, Codex o Cursor" })} code={prompt} copyLabel={t({ pt: "Copiar prompt", en: "Copy prompt", es: "Copiar prompt" })} wrap>
+          {prompt.split("\n")[0]}
+        </CodeBlock>
+      </div>
+      <div className={styles.heroStartItem}>
+        <span>{t({ pt: "À mão", en: "By hand", es: "A mano" })}</span>
+        <CodeBlock language="bash" label="npm" code={installCommands.npm} />
+      </div>
+    </div>
   );
 }
 const githubUrl = "https://github.com/viniciuscoimbra/refy-design";
@@ -332,6 +356,9 @@ const githubEnabled = import.meta.env.VITE_REFY_GITHUB !== "off";
 // public GitHub API and is kept for the session; without it the button still links to the repo.
 const githubIcon = <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.4-1.22.71-1.5-2.47-.28-5.07-1.24-5.07-5.52 0-1.22.44-2.22 1.15-3-.11-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.22 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.6 5.24-5.08 5.52.4.35.76 1.03.76 2.07v3.09c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>;
 const starsKey = "refy:github-stars";
+// A small count reads as "few people use this" (16/12): the header shows only the icon until the
+// repository has this many stars.
+const starsShownFrom = 1000;
 // The unauthenticated GitHub API allows 60 requests per hour per visitor: one request per page
 // load at most, and the count is kept for an hour across tabs.
 let starsRequest: Promise<number | null> | null = null;
@@ -365,13 +392,9 @@ function GitHubStars() {
       href={githubUrl}
       target="_blank"
       leadingIcon={githubIcon}
-      trailingIcon={stars === null ? undefined : <span className={styles.starCount}>{stars.toLocaleString(htmlLang[locale])}</span>}
-      aria-label={t({ pt: "Dar estrela ao refy no GitHub", en: "Star refy on GitHub", es: "Dar estrella a refy en GitHub" })}
+      aria-label={t({ pt: "refy no GitHub", en: "refy on GitHub", es: "refy en GitHub" })}
     >
-      <span className={styles.starLabel}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
-        <span className={styles.starWord}>{t({ pt: "Estrela", en: "Star", es: "Estrella" })}</span>
-      </span>
+      {stars !== null && stars >= starsShownFrom ? <span className={styles.starCount}>{stars.toLocaleString(htmlLang[locale])}</span> : null}
     </Button>
   );
 }
@@ -425,43 +448,79 @@ const projectLinks: Array<[string | Record<Locale, string>, Record<Locale, strin
   [repoDoc("SECURITY.md"), { pt: "Segurança", en: "Security", es: "Seguridad" }],
   ["/blob/main/LICENSE", { pt: "Licença Apache 2.0", en: "Apache License 2.0", es: "Licencia Apache 2.0" }],
 ];
-// Sales sections: one per argument, each with a live proof built from refy.
-function LandingCtas({ navigate }: { navigate: (page: SitePage) => void }) {
-  const t = useText();
-  return (
-    <div className={styles.landingCtas}>
-      <Button variant="primary" size="lg" onClick={() => navigate("playground")}>{t(cta.playground)}</Button>
-      {githubEnabled && <Button size="lg" href={githubUrl} target="_blank">{t(cta.github)}</Button>}
-    </div>
-  );
+// Home sections, in the order of the 16/12 audit: the live screen with the theme switch, the agent,
+// the templates, composition, web and mobile, and the closing by project kind. One link per section
+// to the page that goes deeper, instead of the same pair of buttons repeated under every one.
+/** Internal link that keeps the address in the reader's language and opens without a reload. */
+function SiteLink({ href, onLink, children, className }: { href: string; onLink: (href: string) => void; children: ReactNode; className?: string }) {
+  const { locale } = useSiteLocale();
+  return <a className={className ?? styles.landingLink} href={localePath(locale, href)} onClick={(event) => { event.preventDefault(); onLink(href); }}>{children}</a>;
 }
-// The same featured theme files the hero switcher lists.
-const landingThemes = Object.keys(skins).filter((id) => skins[id].featured).sort((a, b) => (skins[a].featured ?? 0) - (skins[b].featured ?? 0)).map((id) => ({
-  id,
-  label: siteSkinLabel(id, skins[id].label),
-  theme: resolveTheme({ ...defaultConfig, skin: id, fonts: presetFonts[id], customTheme: "" }),
-}));
-const agentCommands = {
-  pt: "npm exec --offline -- refy-agent component Table\nnpm exec --offline -- refy-agent catalog tabela\nnpm exec --offline -- refy-agent check <seus arquivos>",
-  en: "npm exec --offline -- refy-agent component Table\nnpm exec --offline -- refy-agent catalog table\nnpm exec --offline -- refy-agent check <your files>",
-  es: "npm exec --offline -- refy-agent component Table\nnpm exec --offline -- refy-agent catalog tabla\nnpm exec --offline -- refy-agent check <tus archivos>",
-};
-const agentCheckOutput = '{\n  "rule": "raw-control",\n  "severity": "error",\n  "message": "Use Button ou IconButton; justify intrinsic/external widgets explicitly."\n}';
-function LandingSection({ id, eyebrow, title, text, reverse, stacked, wide, navigate, children }: { id: string; eyebrow: string; title: string; text: string; reverse?: boolean; stacked?: boolean; wide?: boolean; navigate: (page: SitePage) => void; children: ReactNode }) {
+function LandingSection({ id, title, text, reverse, link, children }: { id: string; title: string; text: string; reverse?: boolean; link?: ReactNode; children: ReactNode }) {
   return (
-    <Section layout={stacked ? "stacked" : "split"} reverse={reverse} wide={wide} aside={children} aria-labelledby={id}>
+    <Section layout="split" reverse={reverse} aside={children} aria-labelledby={id}>
       <div className={styles.landingText}>
-        <span className={styles.landingEyebrow}>{eyebrow}</span>
         <h2 id={id}>{title}</h2>
         <p>{text}</p>
-        <LandingCtas navigate={navigate} />
+        {link}
       </div>
     </Section>
   );
 }
+const stageTemplates = ["dashboard-01", "assistant-01", "store-01"] as const;
+// The home names its templates here instead of importing the registry: the registry brings every
+// template, chart and map with it, and the home showed 570 kB of JavaScript before (16/12). Titles
+// are the registry keys, so tr() gives the same translated name the gallery shows.
+const homeTemplates: Array<[string, string]> = [
+  ["area-01", "Busca por região"],
+  ["playlist-01", "Playlist"],
+  ["board-01", "Quadro de tarefas"],
+  ["agenda-01", "Agenda do dia"],
+  ["visit-01", "Agendar visita"],
+  ["swipe-01", "Escolha por cartões"],
+];
+const stageLabels: Record<(typeof stageTemplates)[number], Record<Locale, string>> = {
+  "dashboard-01": { pt: "Painel", en: "Dashboard", es: "Panel" },
+  "assistant-01": { pt: "Conversa", en: "Chat", es: "Conversación" },
+  "store-01": { pt: "Loja", en: "Store", es: "Tienda" },
+};
 const landingCopy = {
+  stage: {
+    title: { pt: "A mesma tela, cinco temas.", en: "One screen, five themes.", es: "La misma pantalla, cinco temas." },
+    text: { pt: "Troque o tema e a tela inteira muda de cor, fonte, raio e densidade. Os componentes e o que eles fazem continuam iguais: o tema é um arquivo.", en: "Switch the theme and the whole screen changes color, font, radius and density. The components and what they do stay the same: the theme is one file.", es: "Cambia el tema y toda la pantalla cambia de color, fuente, radio y densidad. Los componentes y lo que hacen siguen iguales: el tema es un archivo." },
+    template: { pt: "Tela", en: "Screen", es: "Pantalla" },
+    theme: { pt: "Tema do site", en: "Site theme", es: "Tema del sitio" },
+    frame: { pt: "Template do refy, interativo", en: "refy template, interactive", es: "Plantilla de refy, interactiva" },
+    open: { pt: "Abrir este template", en: "Open this template", es: "Abrir esta plantilla" },
+    own: { pt: "Criar o tema da sua marca", en: "Make your brand theme", es: "Crear el tema de tu marca" },
+  },
+  agent: {
+    title: { pt: "Sua IA já sabe usar o refy.", en: "Your AI already knows refy.", es: "Tu IA ya sabe usar refy." },
+    text: { pt: "O catálogo, as regras e as props de cada componente chegam ao agente pelo MCP. Ele consulta antes de escrever e confere a tela depois, então não inventa peça.", en: "The catalog, the rules and each component's props reach the agent through MCP. It looks things up before writing and checks the screen after, so it does not make up parts.", es: "El catálogo, las reglas y las props de cada componente llegan al agente por MCP. Consulta antes de escribir y revisa la pantalla después, así no inventa piezas." },
+    claude: { pt: "Conector na loja do Claude", en: "Connector in the Claude directory", es: "Conector en el directorio de Claude" },
+    chatgpt: { pt: "App na loja do ChatGPT", en: "App in the ChatGPT store", es: "App en la tienda de ChatGPT" },
+    mcp: { pt: "MCP para Cursor, VS Code e qualquer cliente", en: "MCP for Cursor, VS Code and any client", es: "MCP para Cursor, VS Code y cualquier cliente" },
+    plugin: { pt: "Plugin para Claude Code e Codex", en: "Plugin for Claude Code and Codex", es: "Plugin para Claude Code y Codex" },
+    a2ui: { pt: "A2UI: o agente descreve a tela em JSON e o refy desenha", en: "A2UI: the agent describes the screen in JSON and refy draws it", es: "A2UI: el agente describe la pantalla en JSON y refy la dibuja" },
+    store: { pt: "Abrir na loja", en: "Open in store", es: "Abrir en la tienda" },
+    guide: { pt: "Como ligar", en: "How to connect", es: "Cómo conectar" },
+  },
+  templates: {
+    title: { pt: "Telas inteiras, prontas para mexer.", en: "Whole screens, ready to change.", es: "Pantallas enteras, listas para cambiar." },
+    text: { pt: "Templates por finalidade, montados só com componentes do refy: mapa, conversa, loja, agenda, painel. Abra um, troque o tema e copie o código.", en: "Templates by purpose, built only from refy components: map, chat, store, calendar, dashboard. Open one, switch the theme and copy the code.", es: "Plantillas por finalidad, hechas solo con componentes de refy: mapa, conversación, tienda, agenda, panel. Abre una, cambia el tema y copia el código." },
+    all: { pt: "Ver todos os templates", en: "See all templates", es: "Ver todas las plantillas" },
+  },
+  closing: {
+    title: { pt: "Comece pelo seu projeto.", en: "Start from your project.", es: "Empieza por tu proyecto." },
+    vite: { pt: "Projeto novo com Vite", en: "New project with Vite", es: "Proyecto nuevo con Vite" },
+    next: { pt: "Next.js (App Router)", en: "Next.js (App Router)", es: "Next.js (App Router)" },
+    expo: { pt: "App com Expo", en: "App with Expo", es: "App con Expo" },
+    html: { pt: "HTML sem bundler", en: "HTML without a bundler", es: "HTML sin bundler" },
+    open: { pt: "Código aberto, Apache 2.0.", en: "Open source, Apache 2.0.", es: "Código abierto, Apache 2.0." },
+    source: { pt: "Código no GitHub", en: "Source on GitHub", es: "Código en GitHub" },
+    contribute: { pt: "Como contribuir", en: "How to contribute", es: "Cómo contribuir" },
+  },
   extensible: {
-    eyebrow: { pt: "Extensível", en: "Extensible", es: "Extensible" },
     title: { pt: "Monte componentes novos com os que já existem.", en: "Build new components from the ones you have.", es: "Arma componentes nuevos con los que ya existen." },
     text: { pt: "Pegue átomos prontos, como Input, Button e Badge, e junte numa molécula nova. As peças de baixo não mudam, e o componente novo já sai com o tema e com os estados de cada peça.", en: "Take ready atoms like Input, Button and Badge and combine them into a new molecule. The pieces underneath stay the same, and the new component ships with the theme and the states of every piece.", es: "Toma átomos listos, como Input, Button y Badge, y únelos en una molécula nueva. Las piezas de abajo no cambian, y el componente nuevo ya sale con el tema y con los estados de cada pieza." },
     atoms: { pt: "Átomos", en: "Atoms", es: "Átomos" },
@@ -478,20 +537,7 @@ const landingCopy = {
       es: 'export const InvitarPersonas = () => (\n  <Card>\n    <CardHeader\n      title="Invitar personas"\n      action={<Badge>3 plazas</Badge>}\n    />\n    <Input placeholder="E-mail" />\n    <Button variant="primary">Invitar</Button>\n  </Card>\n);',
     },
   },
-  themes: {
-    eyebrow: { pt: "Temas", en: "Themes", es: "Temas" },
-    title: { pt: "Temas bem diferentes, a mesma base.", en: "Very different themes, one base.", es: "Temas muy distintos, la misma base." },
-    text: { pt: "Os componentes são os mesmos nos quatro exemplos. O que muda é só o arquivo de tokens: cor, fonte, raio e densidade. Você escreve um arquivo novo e tem um tema novo.", en: "The components are the same in all four examples. Only the token file changes: color, font, radius and density. Write a new file and you have a new theme.", es: "Los componentes son los mismos en los cuatro ejemplos. Solo cambia el archivo de tokens: color, fuente, radio y densidad. Escribes un archivo nuevo y tienes un tema nuevo." },
-  },
-  ai: {
-    eyebrow: { pt: "IA nativa", en: "Native AI", es: "IA nativa" },
-    title: { pt: "A IA monta com o que existe.", en: "AI builds with what exists.", es: "La IA arma con lo que existe." },
-    text: { pt: "Cada componente traz exemplo e regras num formato que o agente lê antes de escrever; os principais trazem também o contrato de props. Ele consulta o catálogo, monta a tela e confere se usou só peças do refy.", en: "Every component ships an example and rules in a format the agent reads before writing; the main ones also ship their props contract. The agent queries the catalog, builds the screen and checks that it used only refy pieces.", es: "Cada componente trae ejemplo y reglas en un formato que el agente lee antes de escribir; los principales traen también el contrato de props. Consulta el catálogo, arma la pantalla y verifica que usó solo piezas de refy." },
-    queries: { pt: "O que o agente consulta", en: "What the agent queries", es: "Lo que consulta el agente" },
-    check: { pt: "O que o check devolve quando a tela usa um botão solto", en: "What the check returns when a screen uses a raw button", es: "Lo que devuelve el check cuando la pantalla usa un botón suelto" },
-  },
   platforms: {
-    eyebrow: { pt: "Web e mobile", en: "Web and mobile", es: "Web y móvil" },
     title: { pt: "Responsivo na web, nativo no celular.", en: "Responsive on the web, native on the phone.", es: "Responsive en la web, nativo en el móvil." },
     text: { pt: "Você compõe uma vez e a tela se ajusta do desktop ao celular. Para app, o pacote nativo usa os mesmos tokens.", en: "You compose once and the screen adapts from desktop to phone. For apps, the native package uses the same tokens.", es: "Compones una vez y la pantalla se ajusta del escritorio al móvil. Para apps, el paquete nativo usa los mismos tokens." },
     browserTitle: { pt: "A home do refy num navegador a 1280 px", en: "The refy home in a 1280 px browser", es: "La home de refy en un navegador de 1280 px" },
@@ -500,16 +546,85 @@ const landingCopy = {
     phone: { pt: "Celular, 390 px", en: "Phone, 390 px", es: "Móvil, 390 px" },
   },
 };
-function LandingSections({ navigate, config }: { navigate: (page: SitePage) => void; config: PlaygroundConfig }) {
+function LandingSections({ navigate, onLink, config, skins: themeIds, fontsReady, switchSkin }: {
+  navigate: (page: SitePage) => void;
+  onLink: (href: string) => void;
+  config: PlaygroundConfig;
+  skins: string[];
+  fontsReady: boolean;
+  switchSkin: (skin: Skin) => void;
+}) {
   const t = useText();
+  const tr = useTr();
   const c = landingCopy;
+  const [stage, setStage] = useState<(typeof stageTemplates)[number]>("dashboard-01");
+  const theme = resolveTheme(config);
   // A new src reloads the frame; the URL keeps the first theme and messages carry the rest.
   const [frames] = useState(() => ({ browser: liveHome(1280, config), phone: liveHome(390, config) }));
+  const shown = homeTemplates.map(([id, title]) => ({ id, title: tr(title) }));
   return (
     <div className={styles.landing}>
-      <LandingSection id="landing-extensible" eyebrow={t(c.extensible.eyebrow)} navigate={navigate} reverse
+      <section className={styles.stage} aria-labelledby="landing-stage">
+        <div className={styles.stageHead}>
+          <div className={styles.landingText}>
+            <h2 id="landing-stage">{t(c.stage.title)}</h2>
+            <p>{t(c.stage.text)}</p>
+          </div>
+          <div className={styles.stageControls}>
+            <Segmented
+              label={t(c.stage.theme)}
+              disabled={!fontsReady}
+              value={config.customTheme ? "" : config.skin}
+              onChange={(value) => switchSkin(value as Skin)}
+              options={themeIds.map((id) => ({ value: id, label: siteSkinLabel(id, skins[id].label) }))}
+            />
+            <Segmented
+              label={t(c.stage.template)}
+              value={stage}
+              onChange={(value) => setStage(value as (typeof stageTemplates)[number])}
+              options={stageTemplates.map((id) => ({ value: id, label: t(stageLabels[id]) }))}
+            />
+          </div>
+        </div>
+        <div className={styles.stageFrame}>
+          <LiveTemplate id={stage} theme={theme} mode={config.theme} title={t(c.stage.frame)} width={1280} height={760} phone={{ width: 390, height: 720 }} interactive />
+        </div>
+        <div className={styles.landingLinks}>
+          <SiteLink href={`/templates/${stage}`} onLink={onLink}>{t(c.stage.open)}</SiteLink>
+          <SiteLink href="/docs/tema-da-marca" onLink={onLink}>{t(c.stage.own)}</SiteLink>
+        </div>
+      </section>
+      <LandingSection id="landing-ai" title={t(c.agent.title)} text={t(c.agent.text)}
+        link={<SiteLink href="/para-ias" onLink={onLink}>{t({ pt: "Tudo para IAs", en: "Everything for AI", es: "Todo para IAs" })}</SiteLink>}>
+        <ul className={styles.agentList}>
+          <li><strong>Claude</strong><span>{t(c.agent.claude)}</span><Button size="sm" href={storeLinks.claude} target="_blank">{t(c.agent.store)}</Button></li>
+          <li><strong>ChatGPT</strong><span>{t(c.agent.chatgpt)}</span><Button size="sm" href={storeLinks.chatgpt} target="_blank">{t(c.agent.store)}</Button></li>
+          <li><strong>MCP</strong><span>{t(c.agent.mcp)}</span><SiteLink href={aiHref("mcp")} onLink={onLink}>{t(c.agent.guide)}</SiteLink></li>
+          <li><strong>Plugin</strong><span>{t(c.agent.plugin)}</span><SiteLink href={aiHref("plugin")} onLink={onLink}>{t(c.agent.guide)}</SiteLink></li>
+          <li><strong>A2UI</strong><span>{t(c.agent.a2ui)}</span><SiteLink href="/docs/a2ui" onLink={onLink}>{t(c.agent.guide)}</SiteLink></li>
+        </ul>
+      </LandingSection>
+      <section className={styles.templatesBlock} aria-labelledby="landing-templates">
+        <div className={styles.landingText}>
+          <h2 id="landing-templates">{t(c.templates.title)}</h2>
+          <p>{t(c.templates.text)}</p>
+        </div>
+        <ul className={styles.templateGrid}>
+          {shown.map((block) => (
+            <li key={block.id}>
+              <LiveTemplate id={block.id} theme={theme} mode={config.theme} title={block.title} width={1440} height={900} />
+              <SiteLink href={`/templates/${block.id}`} onLink={onLink} className={styles.templateName}>{block.title}</SiteLink>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.landingLinks}>
+          <Button onClick={() => navigate("blocks")}>{t(c.templates.all)}</Button>
+        </div>
+      </section>
+      <LandingSection id="landing-extensible" reverse
         title={t(c.extensible.title)}
-        text={t(c.extensible.text)}>
+        text={t(c.extensible.text)}
+        link={<SiteLink href="/docs/como-funciona" onLink={onLink}>{t({ pt: "Como o refy funciona", en: "How refy works", es: "Cómo funciona refy" })}</SiteLink>}>
         <div className={styles.landingProof}>
           <div className={styles.landingAtoms}>
             <figure className={styles.landingPart}>
@@ -532,39 +647,32 @@ function LandingSections({ navigate, config }: { navigate: (page: SitePage) => v
               </Card>
             </figure>
           </div>
-          <CodeBlock label={t(c.extensible.codeLabel)} language="tsx" code={t(c.extensible.code)} />
+          <CodeBlock label={t(c.extensible.codeLabel)} language="tsx" code={t(c.extensible.code)} wrap />
         </div>
       </LandingSection>
-      <ThemeScroll themes={landingThemes} intro={
-        <div className={styles.landingText}>
-          <span className={styles.landingEyebrow}>{t(c.themes.eyebrow)}</span>
-          <h2 id="landing-theme">{t(c.themes.title)}</h2>
-          <p>{t(c.themes.text)}</p>
-          <LandingCtas navigate={navigate} />
-        </div>
-      } />
-      <LandingSection id="landing-ai" eyebrow={t(c.ai.eyebrow)} navigate={navigate} reverse
-        title={t(c.ai.title)}
-        text={t(c.ai.text)}>
-        <div className={styles.landingProof}>
-          <CodeBlock label={t(c.ai.queries)} language="bash" code={t(agentCommands)} />
-          <CodeBlock label={t(c.ai.check)} language="json" code={agentCheckOutput} />
-        </div>
-      </LandingSection>
-      <LandingSection id="landing-platforms" eyebrow={t(c.platforms.eyebrow)} navigate={navigate}
+      <LandingSection id="landing-platforms"
         title={t(c.platforms.title)}
-        text={t(c.platforms.text)}>
+        text={t(c.platforms.text)}
+        link={<SiteLink href="/docs/expo" onLink={onLink}>{t({ pt: "Guia do app com Expo", en: "Expo app guide", es: "Guía de la app con Expo" })}</SiteLink>}>
         <div className={styles.landingDevices}>
           <DeviceFrame variant="browser" src={frames.browser} frameTitle={t(c.platforms.browserTitle)} address="refy" caption={t(c.platforms.browser)} />
           <DeviceFrame variant="phone" src={frames.phone} frameTitle={t(c.platforms.phoneTitle)} viewport={{ width: 390, height: 844 }} caption={t(c.platforms.phone)} className={styles.landingPhone} />
         </div>
       </LandingSection>
-      <ManifestoScene>
-        <div className={styles.landingCtas}>
-          <Button variant="primary" size="lg" onClick={() => navigate("playground")}>{t(cta.test)}</Button>
-          <Button size="lg" onClick={() => navigate("docs")}>{t(cta.install)}</Button>
-        </div>
-      </ManifestoScene>
+      <section className={styles.closing} aria-labelledby="landing-closing">
+        <h2 id="landing-closing">{t(c.closing.title)}</h2>
+        <ul className={styles.closingList}>
+          <li><SiteLink href="/docs/primeiros-passos" onLink={onLink} className={styles.closingCard}>{t(c.closing.vite)}</SiteLink></li>
+          <li><SiteLink href="/docs/nextjs" onLink={onLink} className={styles.closingCard}>{t(c.closing.next)}</SiteLink></li>
+          <li><SiteLink href="/docs/expo" onLink={onLink} className={styles.closingCard}>{t(c.closing.expo)}</SiteLink></li>
+          <li><SiteLink href="/docs/sem-bundler" onLink={onLink} className={styles.closingCard}>{t(c.closing.html)}</SiteLink></li>
+        </ul>
+        <p className={styles.closingOpen}>
+          {t(c.closing.open)}{" "}
+          {githubEnabled && <><a className={styles.closingOpenLink} href={githubUrl} target="_blank" rel="noreferrer">{t(c.closing.source)}</a>{" · "}</>}
+          <SiteLink href="/contribuir" onLink={onLink} className={styles.closingOpenLink}>{t(c.closing.contribute)}</SiteLink>
+        </p>
+      </section>
     </div>
   );
 }
@@ -988,6 +1096,7 @@ function SiteShell({
             </span>
           </Button></span>
           <span className={styles.mobileSearch}><IconButton variant="ghost" size="lg" aria-label={t({ pt: "Buscar páginas e componentes", en: "Search pages and components", es: "Buscar páginas y componentes" })} icon={Icons.search} onClick={() => setSearch(true)} /></span>
+          {githubEnabled && <span className={styles.github}><GitHubStars /></span>}
           <span className={styles.playgroundCta}>
             <Button
               variant="primary"
@@ -998,22 +1107,7 @@ function SiteShell({
               Playground
             </Button>
           </span>
-          <div className={styles.modeSwitch}>
-            <ModeControl mode={config.theme} onChange={theme => update({theme})} />
-            {githubEnabled && <Divider orientation="vertical" />}
-          </div>
-          {githubEnabled && <span className={styles.github}><GitHubStars /></span>}
-          <span className={styles.installCta}>
-            <Button
-              href={`${pagePaths.docs}/instalacao`}
-              aria-current={page === "docs" && doc === "instalacao" ? "page" : undefined}
-              onClick={(event) => { event.preventDefault(); openDoc("instalacao"); }}
-              leadingIcon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>}
-            >
-              <span className={styles.installText}>{t({ pt: "Instalar", en: "Install", es: "Instalar" })}</span>
-            </Button>
-          </span>
-          <span className={styles.language}><LanguageControl /></span>
+          <span className={styles.mode}><ModeControl mode={config.theme} onChange={theme => update({theme})} /></span>
           <span className={styles.mobileMenu}>
             <IconButton
               aria-label={t({ pt: "Abrir navegação", en: "Open navigation", es: "Abrir navegación" })}
@@ -1037,7 +1131,7 @@ function SiteShell({
       </header>
       <div ref={preview} className={styles.pageBody}>
         {shownPage === "home" && (
-          <Home navigate={navigate} config={config} update={update} />
+          <Home navigate={navigate} onLink={go} config={config} update={update} />
         )}
         {shownPage === null && <div id="site-content">{loading}</div>}
         {shownPage === "docs" && <DocsPage topic={doc} onLink={go} />}

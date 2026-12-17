@@ -50,6 +50,8 @@
   grid-template-columns: repeat(7, 1fr);
 }
 .weekRow { margin-bottom: 4px; }
+/* A linha existe para a semântica de grade; o layout continua na grade de 7 colunas do pai. */
+.row { display: contents; }
 .weekday {
   text-align: center;
   font-family: var(--calendar-weekday-font, var(--font-mono, "Geist Mono", monospace));

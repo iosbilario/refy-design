@@ -39,6 +39,9 @@ import visitRouteCSS from "../../blocks/VisitRouteBlock.module.css?raw";
 import { InboxBlock } from "../../blocks/InboxBlock";
 import inbox from "../../blocks/InboxBlock.tsx?raw";
 import inboxCSS from "../../blocks/InboxBlock.module.css?raw";
+import { BentoBlock } from "../../blocks/BentoBlock";
+import bento from "../../blocks/BentoBlock.tsx?raw";
+import bentoCSS from "../../blocks/BentoBlock.module.css?raw";
 import photoIndex from "../../blocks/photos/index.ts?raw";
 import taskBoard from "../../blocks/TaskBoardBlock.tsx?raw";
 import taskBoardCSS from "../../blocks/TaskBoardBlock.module.css?raw";
@@ -113,6 +116,7 @@ function recipe<P extends object>(
     "AssistantSearchBlock",
     "VisitRouteBlock",
     "InboxBlock",
+    "BentoBlock",
   ].includes(name)
     ? "0"
     : "var(--space-6)";
@@ -442,6 +446,18 @@ export const blockRegistry = [
       tr("Página de análise dentro do produto: período, tipo de gráfico, séries e tabela de dados."),
     composition: "AppShell · Sidebar · AreaChart · Select · Segmented · Switch",
     ...workspace("analytics"),
+  },
+  {
+    id: "bento-01",
+    title: tr("Home de dados em bento"),
+    category: "dashboards",
+    description:
+      tr("Página inicial de um site de dados em grade de 12 colunas: menu em pílula flutuante, destaque, número grande, três indicadores e análise. No Tema Vidro, os blocos e o menu ficam de vidro; no celular, uma coluna só."),
+    composition: "Card · Hero · Stat · Sparkline · Segmented · Button · Badge",
+    ...recipe(BentoBlock, "BentoBlock", {}, {
+      "BentoBlock.tsx": bento,
+      "BentoBlock.module.css": bentoCSS,
+    }),
   },
   ...(["inline", "drawer"] as const).map((presentation, index) => ({
     id: `conversation-0${index + 1}`,

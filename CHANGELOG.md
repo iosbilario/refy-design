@@ -6,10 +6,17 @@ All notable changes to refy are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-17
+
+Mobile: `@refy-design/mobile` does not follow and stays at 1.5.0; web only: the `bento-01` template, `aria-current` on `Button` with `href` and the `Calendar` grid for screen readers.
+
 ### Added
 
+- refy.design Docs gain four pages and a Guides group: When to use refy (what it is for, when another library fits better, and a comparison with shadcn/ui, MUI and the basic A2UI catalog), How it works (one request from the theme file to the checked screen), task guides for a sign-in screen, a brand theme, Next.js and Expo, and Built with refy, which lists only refy.design and explains how to add yours to ADOPTERS.md.
+- Every page of refy.design has a Markdown version at the same address ending in `.md` (the home is `/index.md`), announced in the page head, and llms.txt groups the pages by intent: getting started, task guides, connecting your AI, reference, components and templates.
 - refy.design and the READMEs link to refy in the official stores: the Claude connector directory and the ChatGPT plugin list (also used by Codex). The links sit on For AI, on the Plugin page, in the MCP guide under "Claude, ChatGPT and Gemini on the web" and in the MCP doc.
 - The A2UI playground on refy.design (For AI, A2UI playground): three recorded scenarios drawn with the `@refy-design/a2ui` catalog step by step, with the messages and the data model beside the screen; an editor that redraws the screen from A2UI JSON and shows the validator error; and an instruction, built from the catalog, to paste into any AI and paste its answer back.
+- Template `bento-01` (Bento data home, Dashboards): the home page of a data site on a 12-column grid, with a floating pill menu, a hero over a photo, a big number with its period, three indicators with sparklines and a wide analysis tile; one column on a phone. In the Vidro theme the tiles and the menu use the glass material. Its numbers are example data and the screen says so. Thanks to @iosbilario for the suggestion (#18).
 
 ### Changed
 
@@ -17,6 +24,14 @@ All notable changes to refy are recorded here. The format follows [Keep a Change
 - refy.design: Quick start opens with a prompt to paste into Claude Code, Codex, Cursor or another coding agent, for Web and Mobile, Web only or Mobile only; the four manual steps stay below it.
 - refy.design: the home hero shows the install command with a copy button, and Docs and For AI share one sidebar, with MCP, Plugin, CLI, A2UI and the A2UI playground in the For AI group.
 - The product is called refy everywhere: the For AI page, the MCP guide, the npm package description and the Storybook no longer say "Refy Design".
+- refy.design: the home is shorter and shows the product. A whole live screen (Dashboard, Chat or Store) switches between the five themes; Claude, ChatGPT, MCP, plugin and A2UI each get one line and a link; six live templates; and a closing by kind of project (Vite, Next.js, Expo, HTML without a bundler). The hero keeps the title and puts the agent prompt beside the npm command. The stacked theme slides, the reel of cards and the closing manifesto are gone.
+- refy.design: the header keeps only what leads somewhere. Menu on the left; on the right the search field, GitHub as an icon, one primary button (Playground) and the color mode as a small icon at the edge. Install and the language choice moved out: the home hero has Get started and the npm command, and the language comes from the browser and the address, with the switch in the footer and the mobile menu.
+
+### Fixed
+
+- refy.design: the home's first load is back under its JavaScript budget (232 kB gzip, limit 256 kB; it was 571 kB). The home no longer imports the template registry, and each live screen starts once the page is idle.
+- `Calendar` reads as a grid to screen readers: each week is a row, the grid is named after the month, and a compact month label story joins the docs.
+- `Button` with `href` passes `aria-current` to the link, so a menu built with it can mark the current page.
 
 ## [1.13.0] - 2026-12-10
 
@@ -391,7 +406,8 @@ First public version.
 
 - `ContentCard` (and its old name `PropertyCard`): `address`, `price` and `priceSuffix` still work and may be removed from 2.0.0 on. Use `subtitle`, `value` and `valueSuffix`.
 
-[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.10.0...v1.11.0

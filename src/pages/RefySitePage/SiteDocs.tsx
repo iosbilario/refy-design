@@ -14,11 +14,14 @@ import { mobilePublished, packageName, packagePublished, packageVersion } from "
 import { InstallCommand, NotInVersion, SinceBadge, VersionSelect, mobileSince, useWebVersion, webOnNpm } from "./docsVersion";
 import { versionsPolicy } from "./SiteVersions";
 import { cdnPage } from "./cdnPage.mjs";
+import { guidePages } from "./SiteGuides";
+import type { GuideTopic } from "./SiteGuides";
 
 // Docs técnica: uma página por assunto, menu da esquerda lista as páginas e o sumário da
 // direita lista as seções da página aberta. Texto curto, só o que o pacote faz hoje.
 
-export type DocTopic = "primeiros-passos" | "instalacao" | "tema-por-arquivo" | "sem-bundler" | "compatibilidade" | "versoes" | "a2ui";
+type BaseTopic = "primeiros-passos" | "instalacao" | "tema-por-arquivo" | "sem-bundler" | "compatibilidade" | "versoes" | "a2ui";
+export type DocTopic = BaseTopic | GuideTopic;
 
 const appCodeFor = (label: string) => `import { Button, ThemeProvider, refySiteTheme } from "@refy-design/web";
 import "@refy-design/web/tokens.css";
@@ -71,7 +74,7 @@ export default function App() {
   );
 }`;
 
-export type DocGroup = "start" | "use" | "ref" | "ai";
+export type DocGroup = "start" | "guide" | "use" | "ref" | "ai";
 export interface DocPage {
   label: string;
   group: DocGroup;
@@ -83,9 +86,9 @@ export interface DocPage {
 }
 
 const groupLabels: Record<Locale, Record<DocGroup, string>> = {
-  pt: { start: "Começar", use: "Usar", ref: "Referência", ai: "Para IAs" },
-  en: { start: "Get started", use: "Use", ref: "Reference", ai: "For AI" },
-  es: { start: "Empezar", use: "Usar", ref: "Referencia", ai: "Para IAs" },
+  pt: { start: "Começar", guide: "Guias", use: "Usar", ref: "Referência", ai: "Para IAs" },
+  en: { start: "Get started", guide: "Guides", use: "Use", ref: "Reference", ai: "For AI" },
+  es: { start: "Empezar", guide: "Guías", use: "Usar", ref: "Referencia", ai: "Para IAs" },
 };
 const warnIcon = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -629,7 +632,7 @@ function a2uiPage(locale: Locale): DocPage {
   };
 }
 
-const pt: Record<DocTopic, DocPage> = {
+const pt: Record<BaseTopic, DocPage> = {
   "primeiros-passos": startPage("pt"),
   instalacao: {
     label: "Instalação", group: "start",
@@ -720,7 +723,7 @@ const pt: Record<DocTopic, DocPage> = {
   a2ui: a2uiPage("pt"),
 };
 
-const en: Record<DocTopic, DocPage> = {
+const en: Record<BaseTopic, DocPage> = {
   "primeiros-passos": startPage("en"),
   instalacao: {
     label: "Installation", group: "start",
@@ -811,7 +814,7 @@ const en: Record<DocTopic, DocPage> = {
   a2ui: a2uiPage("en"),
 };
 
-const es: Record<DocTopic, DocPage> = {
+const es: Record<BaseTopic, DocPage> = {
   "primeiros-passos": startPage("es"),
   instalacao: {
     label: "Instalación", group: "start",
@@ -902,7 +905,17 @@ const es: Record<DocTopic, DocPage> = {
   a2ui: a2uiPage("es"),
 };
 
-export const localizedDocPages: Record<Locale, Record<DocTopic, DocPage>> = { pt, en, es };
+// Ordem da barra lateral e do anterior/próximo: começar, guias por tarefa, uso, referência, IA.
+export const docTopics: DocTopic[] = [
+  "primeiros-passos", "instalacao", "quando-usar", "como-funciona",
+  "tela-de-entrada", "tema-da-marca", "nextjs", "expo",
+  "tema-por-arquivo", "sem-bundler",
+  "compatibilidade", "versoes", "feito-com-refy",
+  "a2ui",
+];
+const ordered = (base: Record<BaseTopic, DocPage>, guides: Record<GuideTopic, DocPage>) =>
+  Object.fromEntries(docTopics.map((topic) => [topic, topic in base ? base[topic as BaseTopic] : guides[topic as GuideTopic]])) as Record<DocTopic, DocPage>;
+export const localizedDocPages: Record<Locale, Record<DocTopic, DocPage>> = { pt: ordered(pt, guidePages.pt), en: ordered(en, guidePages.en), es: ordered(es, guidePages.es) };
 export const docGroupLabel = (locale: Locale, group: DocGroup) => groupLabels[locale][group];
 
 // Uma barra lateral só para Docs e Para IAs: quem chega por qualquer uma vê o mesmo mapa. As páginas
@@ -918,14 +931,13 @@ export function siteNavGroups(locale: Locale): Array<{ title: string; items: Gui
   const playground = aiPages.findIndex((item) => item.href === "/para-ias/a2ui");
   const aiItems = playground < 0 ? [...aiPages, ...aiDocs] : [...aiPages.slice(0, playground), ...aiDocs, ...aiPages.slice(playground)];
   return [
-    ...(["start", "use", "ref"] as const).map((group) => ({
+    ...(["start", "guide", "use", "ref"] as const).map((group) => ({
       title: docGroupLabel(locale, group),
       items: docTopics.filter((id) => pages[id].group === group).map(link),
     })),
     { title: docGroupLabel(locale, "ai"), items: aiItems },
   ];
 }
-export const docTopics = Object.keys(pt) as DocTopic[];
 export const docHref = (topic: DocTopic) => `/docs/${topic}`;
 const docsText = {
   pt: { title: "Documentação", pages: "Páginas da documentação", previous: "Anterior", next: "Próximo", pager: "Anterior e próximo", ai: "Usar com IA" },

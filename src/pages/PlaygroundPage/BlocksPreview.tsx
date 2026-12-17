@@ -213,7 +213,7 @@ function TemplateThumbnail({ id, theme, mode }: { id: string; theme: RefyTheme; 
 }
 
 // Abertura da vitrine: uma tela de cada finalidade com componente forte (mapa, conversa, mídia).
-const highlights = ["area-01", "assistant-01", "playlist-01", "store-01", "board-01", "dashboard-01"];
+export const highlights = ["area-01", "assistant-01", "playlist-01", "store-01", "board-01", "dashboard-01"];
 
 function TemplateGallery({ theme, mode, onOpen }: { theme: RefyTheme; mode: ThemeMode; onOpen: (id: string) => void }) {
   const [category, setCategory] = useState("all");

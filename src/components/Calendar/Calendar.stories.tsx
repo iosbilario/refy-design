@@ -97,3 +97,9 @@ export const WeekStartsMonday: Story = {
   name: "Week starts Monday",
   args: { mode: "single", weekStartsOn: 1, defaultValue: new Date() },
 };
+
+/** Compact month label: month and year only, without the connector the long format adds in some languages. */
+export const CompactMonthLabel: Story = {
+  name: "Compact month label",
+  args: { mode: "single", locale: "pt-BR", monthLabelStyle: "compact", defaultValue: new Date(2026, 9, 14) },
+};

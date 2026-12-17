@@ -1,6 +1,5 @@
-// The first fold of the home moves without GSAP: GSAP and ScrollTrigger (about 77 KB gzip) only load
-// after the first paint, for the scroll scenes below the fold (homeScenes.ts). This file reproduces
-// exactly what GSAP 3 wrote for the approved entrance and reel: the same clock (ticker with lag
+// The home moves without GSAP (about 77 KB gzip). This file reproduces exactly what GSAP 3 wrote for
+// the approved entrance: the same clock (ticker with lag
 // smoothing), the same rounding (4 decimals) and the same transform strings, so each frame is the
 // same as before. tests/site-hero-motion.spec.ts compares the inline styles frame by frame.
 
@@ -187,17 +186,3 @@ export function playFrom(tweens: FromTween[]) {
 /** GSAP's power4.out. */
 export const power4Out = (progress: number) => 1 - Math.pow(1 - progress, 5);
 
-/** gsap.set(element, { x, rotateY, scale, z }) for the reel. */
-export function setCard(element: HTMLElement, value: { x: number; rotateY: number; scale: number; z: number }) {
-  if (element.style.translate !== "none") claim(element);
-  element.style.transform = transformString({
-    x: `${round(value.x)}px`,
-    z: `${round(value.z)}px`,
-    rotationY: `${value.rotateY}deg`,
-    scale: round(value.scale),
-  }, false);
-}
-
-export function clearCards(elements: HTMLElement[]) {
-  elements.forEach((element) => clearTransform(element));
-}

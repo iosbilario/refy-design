@@ -572,7 +572,8 @@ export function packageMapProblems(packages, map, surfaces) {
 
 /** O bloco `const pt: Record<DocTopic, DocPage> = { ... };` de cada idioma em SiteDocs.tsx. */
 function localeBlock(source, locale) {
-  const start = source.indexOf(`const ${locale}: Record<DocTopic, DocPage> = {`);
+  // Record<DocTopic, …> ou Record<BaseTopic, …>: os guias vivem em SiteGuides.tsx e entram por união de tipos.
+  const start = source.search(new RegExp(`const ${locale}: Record<\\w+, DocPage> = \\{`));
   if (start < 0) return null;
   const end = source.indexOf('\n};', start);
   return source.slice(start, end < 0 ? undefined : end);

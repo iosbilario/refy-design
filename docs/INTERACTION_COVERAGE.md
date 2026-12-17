@@ -6,12 +6,12 @@ Gerado por `node scripts/interaction-coverage.mjs` a partir das marcas `// inter
 
 | Família | Teste |
 |---|---|
-| Button | `tests/core.spec.ts:9` Button respeita bloqueios e dispara uma ação por ativação |
+| Button | `tests/core.spec.ts:9` Button respeita bloqueios e dispara uma ação por ativação<br>`tests/template-bento.spec.ts:63` bento-01: Tab mostra o foco nos links e as setas trocam o período |
 | IconButton | `tests/control-focus-ring.spec.ts:45` anel de foco do tema em IconButton e Switch control (${theme}/${mode})<br>`tests/template-map-conversation.spec.ts:70` inbox-01: abrir, responder, resolver e telas separadas no celular<br>`tests/template-map-conversation.spec.ts:130` inbox-01: rascunho por conversa e foco entre as telas no celular<br>`tests/template-map-conversation.spec.ts:173` inbox-01: voltar depois de resolver leva o foco a quem ficou na lista |
 | Select | `tests/native-select-state.spec.ts:28` ${example.family} native open/close and trusted keyboard selection (${mode}/${width}) |
 | Combobox | `tests/combobox-focus-ring.spec.ts:8` Combobox aberto sem foco não mostra anel de foco |
 | Switch | `tests/control-focus-ring.spec.ts:45` anel de foco do tema em IconButton e Switch control (${theme}/${mode}) |
-| Segmented | `tests/template-map-conversation.spec.ts:19` route-01: mapa e lista escolhem a mesma parada, por clique e teclado<br>`tests/template-map-conversation.spec.ts:70` inbox-01: abrir, responder, resolver e telas separadas no celular<br>`tests/template-map-conversation.spec.ts:173` inbox-01: voltar depois de resolver leva o foco a quem ficou na lista |
+| Segmented | `tests/template-bento.spec.ts:63` bento-01: Tab mostra o foco nos links e as setas trocam o período<br>`tests/template-map-conversation.spec.ts:19` route-01: mapa e lista escolhem a mesma parada, por clique e teclado<br>`tests/template-map-conversation.spec.ts:70` inbox-01: abrir, responder, resolver e telas separadas no celular<br>`tests/template-map-conversation.spec.ts:173` inbox-01: voltar depois de resolver leva o foco a quem ficou na lista |
 | PhoneInput | `tests/native-select-state.spec.ts:28` ${example.family} native open/close and trusted keyboard selection (${mode}/${width}) |
 | ColorField | `tests/color-field.spec.ts:9` ColorField: teclado abre o seletor, sliders mudam a cor e Esc fecha (${mode}) |
 | Rating | `tests/a2ui-parity-components.spec.ts:9` Rating: setas, Home e End mudam a nota e o foco acompanha (${mode}) |

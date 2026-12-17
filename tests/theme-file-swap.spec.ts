@@ -14,7 +14,7 @@ async function useFile(page: Page, label: string) {
   // A troca passa por uma View Transition: o tema novo só vale depois que a escolha aparece marcada.
   await expect(choice).toBeChecked();
   await page.evaluate(() => (document as Document & { activeViewTransition?: { finished: Promise<void> } }).activeViewTransition?.finished.catch(() => {}));
-  await expect.poll(() => page.getByRole("button", { name: "Abrir no Playground" }).first().evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  await expect.poll(() => page.getByRole("link", { name: "Começar" }).first().evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
   const title = page.getByRole("heading", { level: 1, name: /Seu design/ });
   await expect(title).toBeVisible();
   return page.evaluate(() => {
@@ -25,7 +25,7 @@ async function useFile(page: Page, label: string) {
     };
     const h1 = [...document.querySelectorAll("h1")].find((el) => el.textContent?.includes("Seu design"))!;
     const style = getComputedStyle(h1);
-    const button = [...document.querySelectorAll("a, button")].find((b) => b.textContent?.includes("Abrir no Playground"))!;
+    const button = [...document.querySelectorAll("a, button")].find((b) => b.textContent?.trim() === "Começar")!;
     const mark = document.querySelector("[data-refy-brand-mark]")!;
     let hero: Element | null = h1.parentElement;
     while (hero && getComputedStyle(hero).display !== "grid") hero = hero.parentElement;

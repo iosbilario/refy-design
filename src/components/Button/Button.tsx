@@ -158,6 +158,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           style={style}
           tabIndex={tabIndex}
           aria-label={rest["aria-label"]}
+          aria-current={rest["aria-current"]}
         >
           {content}
         </a>

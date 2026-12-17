@@ -3,8 +3,9 @@ import type { Browser } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { serveBuiltSite } from "./support/builtSite";
 
-// Mudança perf-site-2026-11-18: a entrada da home (aprovada) e o carrossel deixaram de usar GSAP na
-// primeira pintura (src/pages/RefySitePage/siteMotion.ts). Com o relógio parado e avançado de 16 em
+// Mudança perf-site-2026-11-18: a entrada da home (aprovada) deixou de usar GSAP na primeira pintura
+// (src/pages/RefySitePage/siteMotion.ts). A home de 16/12 tirou o carrossel e pôs o bloco do prompt
+// entre as partes da entrada; a referência foi gravada de novo nessa data com o mesmo motor. Com o relógio parado e avançado de 16 em
 // 16 ms, o estilo em linha de cada parte da hero e de cada card, quadro a quadro por 4,5 s (o
 // carrossel em 375 px avança pela primeira vez depois de 3,4 s), tem de ser
 // o que o GSAP 3.15 escrevia. A referência foi gravada na build de 17/11/2026 (com GSAP):
@@ -54,13 +55,13 @@ async function frames(browser: Browser, width: number) {
   const list: string[][] = [];
   for (let at = 16; at <= 4500; at += 16) {
     await page.evaluate(() => (window as unknown as { __advance: (ms: number) => void }).__advance(16));
-    list.push(await page.evaluate(() => [...document.querySelectorAll("[data-hero-word], [data-hero-part], #site-content h1, [class*=reelItem]")].map((element) => element.getAttribute("style") ?? "")));
+    list.push(await page.evaluate(() => [...document.querySelectorAll("[data-hero-word], [data-hero-part], #site-content h1")].map((element) => element.getAttribute("style") ?? "")));
   }
   await context.close();
   return list.map((frame) => frame.map(normalize));
 }
 
-test("a entrada da home e o carrossel desenham, quadro a quadro, o que o GSAP desenhava", async ({ browser }) => {
+test("a entrada da home desenha, quadro a quadro, o que o GSAP desenhava", async ({ browser }) => {
   test.setTimeout(120_000);
   const reference: Record<string, string[][]> = record ? {} : JSON.parse(readFileSync(fixture, "utf8"));
   for (const width of [1280, 375]) {

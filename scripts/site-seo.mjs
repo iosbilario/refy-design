@@ -56,10 +56,24 @@ async function load(locale) {
 }
 
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const text = (html) => html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, c) => `\n\`\`\`\n${c.replace(/<[^>]+>/g, "")}\n\`\`\`\n`)
-  .replace(/<h2[^>]*>/g, "\n## ").replace(/<h3[^>]*>/g, "\n### ").replace(/<li[^>]*>/g, "\n- ").replace(/<\/(p|h2|h3)>/g, "\n")
+const cells = (row) => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\|/g, "\\|").trim());
+// HTML renderizado da página → Markdown legível (as .md por página e o llms-full.txt): tabela, cartão de próxima página, link e código.
+const fence = (code, lang = "", label = "") => `\n\n${label ? `${label}\n\n` : ""}\`\`\`${lang}\n${code.replace(/<[^>]+>/g, "")}\n\`\`\`\n\n`;
+const text = (html) => html
+  .replace(/<span class="_label_[^"]*">([^<]*)<\/span>(?:<span class="_language_[^"]*">([^<]*)<\/span>)?[\s\S]*?<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, label, lang, c) => fence(c, lang, label))
+  .replace(/<span class="_language_[^"]*">([^<]*)<\/span>[\s\S]*?<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, lang, c) => fence(c, lang))
+  .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, c) => fence(c))
+  .replace(/<table[^>]*>([\s\S]*?)<\/table>/g, (_, t) => {
+    const rows = [...t.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => cells(m[1]));
+    if (!rows.length) return "";
+    return `\n\n${rows.map((r, i) => `| ${r.join(" | ")} |${i === 0 ? `\n|${r.map(() => " --- |").join("")}` : ""}`).join("\n")}\n\n`;
+  })
+  .replace(/<a [^>]*href="([^"]+)"[^>]*>\s*<span[^>]*>\s*<span[^>]*>([\s\S]*?)<\/span>\s*<span[^>]*>([\s\S]*?)<\/span>\s*<\/span>[\s\S]*?<\/a>/g, "\n- [$2]($1): $3\n")
+  .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_, href, label) => `[${label.replace(/<[^>]+>/g, "")}](${href})`)
+  .replace(/<code[^>]*>([\s\S]*?)<\/code>/g, "`$1`")
+  .replace(/<h2[^>]*>/g, "\n\n## ").replace(/<h3[^>]*>/g, "\n\n### ").replace(/<li[^>]*>/g, "\n- ").replace(/<\/(p|h2|h3|ul|ol)>/g, "\n")
   .replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&")
-  .replace(/\n{3,}/g, "\n\n").trim();
+  .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 const aiDoc = (id) => {
   const file = `ai/components/${id}.json`;
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
@@ -85,6 +99,7 @@ const W = {
     themesDesc: "Um arquivo de tokens muda cor, fonte, forma, espaço e movimento da interface inteira.",
     typographyDesc: "Escala tipográfica do tema refy aplicada a títulos, texto e código.",
     aiDesc: "Catálogo, contratos e CLI que agentes de código consultam antes de montar uma tela com o refy.",
+    mdNote: "Cada página tem uma versão em Markdown no mesmo endereço terminado em .md; o llms.txt lista as páginas por intenção.",
     playgroundDesc: "Escolha um componente, troque tema e propriedades e copie o código.",
     homeFacts: (c, b) => `Biblioteca React e TypeScript sob licença Apache 2.0, com ${c} famílias de componentes organizadas em átomos, moléculas e organismos, ${b} templates e pacote nativo para celular.`,
     family: (label, level) => `${label}: componente do refy (${level}).`,
@@ -97,6 +112,7 @@ const W = {
     themesDesc: "One token file changes color, font, shape, spacing and motion across the whole interface.",
     typographyDesc: "The refy theme type scale applied to headings, text and code.",
     aiDesc: "Catalog, contracts and CLI that coding agents check before they build a screen with refy.",
+    mdNote: "Every page has a Markdown version at the same address ending in .md; llms.txt lists the pages by intent.",
     playgroundDesc: "Pick a component, change theme and props, and copy the code.",
     homeFacts: (c, b) => `React and TypeScript library under the Apache 2.0 license, with ${c} component families organized as atoms, molecules and organisms, ${b} templates and a native package for mobile.`,
     family: (label, level) => `${label}: refy component (${level}).`,
@@ -109,6 +125,7 @@ const W = {
     themesDesc: "Un archivo de tokens cambia color, fuente, forma, espacio y movimiento de toda la interfaz.",
     typographyDesc: "Escala tipográfica del tema refy aplicada a títulos, texto y código.",
     aiDesc: "Catálogo, contratos y CLI que los agentes de código consultan antes de montar una pantalla con refy.",
+    mdNote: "Cada página tiene una versión en Markdown en la misma dirección terminada en .md; llms.txt lista las páginas por intención.",
     playgroundDesc: "Elige un componente, cambia tema y propiedades y copia el código.",
     homeFacts: (c, b) => `Biblioteca React y TypeScript con licencia Apache 2.0, con ${c} familias de componentes organizadas en átomos, moléculas y organismos, ${b} plantillas y paquete nativo para móvil.`,
     family: (label, level) => `${label}: componente de refy (${level}).`,
@@ -205,7 +222,7 @@ ${example ? `<h2>${w.example}</h2><pre><code>${esc(example)}</code></pre>` : ""}
   add({ path: "/temas", title: `${w.themes} · refy`, description: w.themesDesc, body: `<h1>${w.themes}</h1><p>${esc(w.themesDesc)}</p>` });
   add({ path: "/temas/tipografia", title: `${w.typography} · refy`, description: w.typographyDesc, body: `<h1>${w.typography}</h1><p>${esc(w.typographyDesc)}</p>` });
   add({ path: "/para-ias", title: `${w.ai} · refy`, description: w.aiDesc, md: L === "pt" ? readFileSync("ai/instructions.md", "utf8") : undefined,
-    body: `<h1>${w.ai}</h1><p>${esc(w.aiDesc)}</p><ul>${ai.aiNavLinks(L).slice(1).map((l) => link(l.href, l.label)).join("")}</ul><p><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></p>` });
+    body: `<h1>${w.ai}</h1><p>${esc(w.aiDesc)}</p><ul>${ai.aiNavLinks(L).slice(1).map((l) => link(l.href, l.label)).join("")}</ul><p>${esc(w.mdNote)}</p><p><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></p>` });
   for (const topic of ai.aiTopics) {
     const page = ai.localizedAiPages[L][topic];
     const html = prefixLinks(d.aiHtml[topic], L);
@@ -241,6 +258,8 @@ const verify = [
 ].filter(Boolean);
 const OG_IMAGE = `${SITE}/og.png`;
 
+// Versão em Markdown de cada página com texto, ao lado do HTML: /docs/x.md (a home vira /index.md).
+const mdPath = (r) => (r.path === "/" ? "/index.md" : `${r.path}.md`);
 const page = (r, { noindex = false } = {}) => {
   const url = SITE + r.path;
   const ld = r.ld?.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": r.ld }).replace(/</g, "\\u003c")}</script>` : "";
@@ -249,6 +268,7 @@ const page = (r, { noindex = false } = {}) => {
     `<meta name="description" content="${esc(r.description)}" />`,
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
     ...(noindex ? [] : alternates(r).map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}" />`)),
+    !noindex && r.md && `<link rel="alternate" type="text/markdown" href="${mdPath(r)}" />`,
     `<meta property="og:type" content="website" />`, `<meta property="og:site_name" content="refy" />`, `<meta property="og:locale" content="${OG_LOCALE[r.locale]}" />`,
     ...LOCALES.filter((l) => l !== r.locale).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`),
     `<meta property="og:title" content="${esc(r.title)}" />`, `<meta property="og:description" content="${esc(r.description)}" />`, `<meta property="og:url" content="${url}" />`,
@@ -269,6 +289,7 @@ for (const r of routes) {
   const file = r.path === "/" ? join(out, "index.html") : join(out, `${r.path}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, page(r));
+  if (r.md) writeFileSync(join(out, mdPath(r)), `${r.md.trim()}\n`);
 }
 const ptNav = routes.find((r) => r.locale === "pt").nav;
 writeFileSync(join(out, "404.html"), page({ path: "/404", locale: "pt", nav: ptNav, title: `${W.pt.notFound} · refy`, description: W.pt.notFoundDesc, body: `<h1>${W.pt.notFound}</h1><p><a href="/">${W.pt.back}</a></p>` }, { noindex: true }));
@@ -310,16 +331,21 @@ writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\
 const ptRoutes = routes.filter((r) => r.locale === "pt");
 const homeDescription = pt.home.description;
 const project = pt.project;
-const section = (title, list) => `## ${title}\n\n${list.map((r) => `- [${r.title.replace(/ · refy$/, "")}](${SITE}${r.path}): ${r.description}`).join("\n")}\n`;
+const section = (title, list) => `## ${title}\n\n${list.map((r) => `- [${r.title.replace(/ · refy$/, "")}](${SITE}${r.md ? mdPath(r) : r.path}): ${r.description}`).join("\n")}\n`;
 const by = (prefix) => ptRoutes.filter((r) => r.path.startsWith(prefix));
+const docRoutes = (...topics) => topics.map((t) => ptRoutes.find((r) => r.key === `/docs/${t}`)).filter(Boolean);
+const grouped = ["primeiros-passos", "instalacao", "quando-usar", "como-funciona", "tela-de-entrada", "tema-da-marca", "nextjs", "expo", "a2ui"];
+// Por intenção: quem chega quer começar, fazer uma tarefa, ligar a própria IA ou consultar uma peça.
 writeFileSync(join(out, "llms.txt"), `# refy
 
-> ${homeDescription} Biblioteca React e TypeScript, licença Apache 2.0, pacote \`@refy-design/web\`.
+> ${homeDescription} Biblioteca React e TypeScript, licença Apache 2.0, pacote \`@refy-design/web\` (web) e \`@refy-design/mobile\` (React Native).
 
-O texto completo de docs, componentes e templates está em ${SITE}/llms-full.txt. Agentes de código que já instalaram o pacote consultam o catálogo local com \`npm exec --offline -- refy-agent catalog <necessidade>\` ou pelo servidor MCP (${SITE}/para-ias/mcp). Para o agente montar a tela por mensagens A2UI 1.0 com os componentes do refy, veja ${SITE}/docs/a2ui (pacote \`@refy-design/a2ui\`); o playground em ${SITE}/para-ias/a2ui toca cenários gravados e gera a instrução para qualquer IA.
+Cada página do site tem uma versão em Markdown no mesmo endereço com \`.md\` no fim (a home é ${SITE}/index.md); os links abaixo já apontam para ela. O texto completo de docs, componentes e templates está em ${SITE}/llms-full.txt. Agentes de código que já instalaram o pacote consultam o catálogo local com \`npm exec --offline -- refy-agent catalog <necessidade>\` ou pelo servidor MCP (${SITE}/para-ias/mcp).
 
-${section("Docs", by("/docs/"))}
-${section("Para IAs", by("/para-ias"))}
+${section("Começar", docRoutes("primeiros-passos", "instalacao", "quando-usar", "como-funciona"))}
+${section("Guias por tarefa", docRoutes("tela-de-entrada", "tema-da-marca", "nextjs", "expo"))}
+${section("Ligar a sua IA", [...by("/para-ias"), ...docRoutes("a2ui")])}
+${section("Referência", by("/docs/").filter((r) => !grouped.includes(r.key.slice("/docs/".length))))}
 ${section("Componentes", by("/componentes/").filter((r) => !r.path.startsWith("/componentes/colecoes")))}
 ${section("Coleções", by("/componentes/colecoes/"))}
 ${section("Templates", by("/templates/"))}
@@ -336,4 +362,4 @@ writeFileSync(join(out, "version.json"), `${JSON.stringify({
   a2ui: readPkg("packages/a2ui/package.json").version,
 }, null, 2)}\n`);
 writeFileSync(join(out, "llms-full.txt"), `# refy\n\n> ${homeDescription}\n\n${ptRoutes.filter((r) => r.md).map((r) => `---\nURL: ${SITE}${r.path}\n\n${r.md.trim()}\n`).join("\n")}`);
-console.log(`site-seo: ${routes.length} rotas (${LOCALES.join(", ")}), ${redirects.size} redirecionamentos, 404.html, robots.txt, sitemap.xml, llms.txt, llms-full.txt, version.json, _redirects em ${out}`);
+console.log(`site-seo: ${routes.length} rotas (${LOCALES.join(", ")}), ${redirects.size} redirecionamentos, 404.html, robots.txt, sitemap.xml, llms.txt, llms-full.txt, .md por página, version.json, _redirects em ${out}`);

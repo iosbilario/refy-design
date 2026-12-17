@@ -41,6 +41,8 @@ export function searchCommands(items: CommandItem[], query: string, rank: RankFa
   const families = searchFamilies(items.filter((item) => familyIds.has(item.id)), query, rank, matchesText);
   const firstFamily = items.findIndex((item) => familyIds.has(item.id));
   const others = items.filter((item) => !familyIds.has(item.id) && matchesText(item));
-  const before = others.filter((item) => items.indexOf(item) < firstFamily);
-  return [...before, ...families, ...others.slice(before.length)];
+  // Página listada antes das famílias só passa à frente delas quando o próprio título casa: "botão" na
+  // descrição do guia Tela de entrada não pode empurrar Button para baixo.
+  const before = others.filter((item) => items.indexOf(item) < firstFamily && normalizeSearchText(item.label).includes(text));
+  return [...before, ...families, ...others.filter((item) => !before.includes(item))];
 }

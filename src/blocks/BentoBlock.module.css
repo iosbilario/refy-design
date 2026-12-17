@@ -1,0 +1,131 @@
+/* Bento home: a 12-column grid of tiles. Colors, radius and glass come from the theme. */
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-6) var(--space-10);
+  min-width: 0;
+}
+.bar {
+  position: sticky;
+  top: var(--space-4);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-6);
+}
+.pill {
+  --card-radius: var(--control-radius);
+  max-width: 100%;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.brand {
+  padding-inline: var(--space-3) var(--space-2);
+  font: var(--weight-semi) var(--text-md) / 1.2 var(--font-brand);
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.tile {
+  min-width: 0;
+}
+.hero {
+  grid-column: span 8;
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 420px;
+  padding: var(--space-5);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.heroCard {
+  position: relative;
+  max-width: 560px;
+}
+.headline {
+  grid-column: span 4;
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-6);
+}
+.tileHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.third {
+  grid-column: span 4;
+}
+/* The sparkline keeps the size it was drawn at instead of stretching to the tile width. */
+.third .spark {
+  width: 160px;
+  height: 40px;
+}
+.editorial {
+  grid-column: span 8;
+}
+.note {
+  grid-column: span 4;
+}
+.article {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.article h2 {
+  margin: 0;
+  font: var(--weight-semi) var(--text-h2) / 1.15 var(--font-heading);
+  color: var(--ink-1);
+}
+.article p {
+  margin: 0;
+  max-width: 68ch;
+  font: var(--weight-regular) var(--text-base) / 1.6 var(--font-body);
+  color: var(--ink-2);
+}
+.article .kicker {
+  font: var(--weight-semi) var(--text-eyebrow) / 1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+@media (max-width: 759px) {
+  .page {
+    padding-inline: var(--space-3);
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero,
+  .headline,
+  .third,
+  .editorial,
+  .note {
+    grid-column: 1 / -1;
+  }
+  .hero {
+    min-height: 360px;
+    padding: var(--space-3);
+  }
+  .brand {
+    display: none;
+  }
+}

@@ -2205,5 +2205,9 @@
  "Roteiro de visitas": "Visit route",
  "Cinco visitas do dia no mapa de bairros de Belo Horizonte. Escolher no mapa ou na lista destaca a parada nos dois, e cada visita feita muda a cor do bairro.": "Five visits of the day on the map of Belo Horizonte neighborhoods. Picking a stop on the map or in the list highlights it in both, and each visit done changes the neighborhood color.",
  "Caixa de atendimento": "Support inbox",
- "Lista de conversas, conversa aberta e resposta no mesmo lugar. Responder, resolver e reabrir funcionam; no celular, lista e conversa viram duas telas.": "Conversation list, open conversation and reply in one place. Replying, resolving and reopening work; on a phone, the list and the conversation become two screens."
+ "Lista de conversas, conversa aberta e resposta no mesmo lugar. Responder, resolver e reabrir funcionam; no celular, lista e conversa viram duas telas.": "Conversation list, open conversation and reply in one place. Replying, resolving and reopening work; on a phone, the list and the conversation become two screens.",
+ "Home de dados em bento": "Bento data home",
+ "Página inicial de um site de dados em grade de 12 colunas: menu em pílula flutuante, destaque, número grande, três indicadores e análise. No Tema Vidro, os blocos e o menu ficam de vidro; no celular, uma coluna só.": "Home page of a data site on a 12-column grid: floating pill menu, highlight, big number, three indicators and analysis. In the Vidro theme the tiles and the menu turn to glass; on a phone, a single column.",
+ "Rótulo compacto do mês": "Compact month label",
+ "Rótulo compacto do mês: só mês e ano, sem o conector que o formato longo põe em alguns idiomas.": "Compact month label: month and year only, without the connector the long format adds in some languages."
 }

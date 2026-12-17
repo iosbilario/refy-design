@@ -6,10 +6,17 @@ Todos los cambios relevantes de refy quedan registrados aquí. El formato sigue 
 
 ## [No publicado][Unreleased]
 
+## [1.14.0] - 2026-12-17
+
+Mobile: `@refy-design/mobile` no acompaña y sigue en 1.5.0; solo en la web: el template `bento-01`, el `aria-current` en `Button` con `href` y la grilla del `Calendar` para lectores de pantalla.
+
 ### Añadido
 
+- Las Docs de refy.design suman cuatro páginas y el grupo Guías: Cuándo usar refy (para qué sirve, cuándo otra biblioteca encaja mejor y la comparación con shadcn/ui, MUI y el catálogo básico de A2UI), Cómo funciona (un pedido del archivo de tema a la pantalla revisada), guías por tarea para pantalla de acceso, tema de marca, Next.js y Expo, y Hecho con refy, que lista solo refy.design y explica cómo sumar el tuyo en ADOPTERS.md.
+- Cada página de refy.design tiene una versión en Markdown en la misma dirección terminada en `.md` (la portada es `/index.md`), anunciada en la cabecera de la página, y llms.txt agrupa las páginas por intención: empezar, guías por tarea, conectar tu IA, referencia, componentes y templates.
 - refy.design y los READMEs llevan a refy en las tiendas oficiales: el directorio de conectores de Claude y la lista de plugins de ChatGPT (que también sirve para Codex). Los enlaces están en Para IAs, en la página Plugin, en la guía del MCP en "Claude, ChatGPT y Gemini en la web" y en la doc del MCP.
 - El playground A2UI en refy.design (Para IAs, Playground A2UI): tres escenarios grabados dibujados paso a paso con el catálogo de `@refy-design/a2ui`, con los mensajes y el modelo de datos al lado de la pantalla; un editor que redibuja la pantalla desde el JSON A2UI y muestra el error del validador; y una instrucción, armada desde el catálogo, para pegar en cualquier IA y pegar su respuesta de vuelta.
+- Template `bento-01` (Inicio de datos en bento, Paneles): la página de inicio de un sitio de datos en una grilla de 12 columnas, con menú en píldora flotante, hero sobre foto, número grande con su período, tres indicadores con sparkline y un bloque ancho de análisis; una sola columna en el celular. En el tema Vidro, los bloques y el menú usan el material de vidrio. Los números son datos de ejemplo y la pantalla lo dice. Gracias a @iosbilario por la sugerencia (#18).
 
 ### Cambiado
 
@@ -17,6 +24,14 @@ Todos los cambios relevantes de refy quedan registrados aquí. El formato sigue 
 - refy.design: Primeros pasos abre con un prompt para pegar en Claude Code, Codex, Cursor u otro agente de código, para Web y Móvil, solo Web o solo Móvil; los cuatro pasos a mano siguen debajo.
 - refy.design: el hero de la portada muestra el comando de instalación con botón de copiar, y Docs y Para IAs comparten una sola barra lateral, con MCP, Plugin, CLI, A2UI y el Playground A2UI en el grupo Para IAs.
 - El producto se llama refy en todas partes: la página Para IAs, la guía del MCP, la descripción del paquete en npm y el Storybook ya no dicen "Refy Design".
+- refy.design: la home es más corta y muestra el producto. Una pantalla entera viva (Panel, Conversación o Tienda) cambia entre los cinco temas; Claude, ChatGPT, MCP, plugin y A2UI tienen una línea y un enlace cada uno; seis plantillas vivas; y un cierre por tipo de proyecto (Vite, Next.js, Expo, HTML sin bundler). El título sigue y el prompt para el agente queda junto al comando npm. Salen los temas apilados, la tira de tarjetas y el manifiesto del final.
+- refy.design: el encabezado se queda solo con lo que lleva a algún lugar. Menú a la izquierda; a la derecha el campo de búsqueda, GitHub como icono, un botón principal (Playground) y el modo de color como icono pequeño en la esquina. Instalar y la elección de idioma salieron: la portada tiene Empezar y el comando npm, y el idioma viene del navegador y de la dirección, con el cambio en el pie y en el menú del móvil.
+
+### Corregido
+
+- refy.design: la primera carga de la portada vuelve al presupuesto de JavaScript (232 kB gzip, límite de 256 kB; eran 571 kB). La portada ya no importa el registro de plantillas, y cada pantalla viva empieza cuando la página queda inactiva.
+- `Calendar` se lee como cuadrícula en el lector de pantalla: cada semana es una fila, la cuadrícula lleva el nombre del mes y la doc gana el ejemplo de la etiqueta compacta del mes.
+- `Button` con `href` pasa `aria-current` al enlace, así un menú hecho con él puede marcar la página actual.
 
 ## [1.13.0] - 2026-12-10
 
@@ -391,7 +406,8 @@ Primera versión pública.
 
 - `ContentCard` (y su nombre anterior `PropertyCard`): `address`, `price` y `priceSuffix` siguen funcionando y pueden salir a partir de la 2.0.0. Usa `subtitle`, `value` y `valueSuffix`.
 
-[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.10.0...v1.11.0

@@ -2080,5 +2080,6 @@
  "One line in place of the composer: discard, strip with dot, time and wave, send. Up to 56 px tall.": "Uma linha no lugar do compositor: descartar, faixa com ponto, tempo e onda, enviar. Até 56 px de altura.",
  "Without `onPause` (Web Speech cannot pause) the pause button does not render.": "Sem `onPause` (o Web Speech não pausa), o botão de pausar não aparece.",
  "Paused: the dot turns neutral, the wave flattens and resume replaces pause.": "Pausado: o ponto fica neutro, a onda achata e retomar entra no lugar de pausar.",
- "Paused without `onPause`: only discard and send.": "Pausado sem `onPause`: só descartar e enviar."
+ "Paused without `onPause`: only discard and send.": "Pausado sem `onPause`: só descartar e enviar.",
+ "Compact month label: month and year only, without the connector the long format adds in some languages.": "Rótulo compacto do mês: só mês e ano, sem o conector que o formato longo põe em alguns idiomas."
 }
