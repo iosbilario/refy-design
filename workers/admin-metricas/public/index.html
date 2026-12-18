@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Métricas do refy</title>
+    <script>
+      // Mesmo mecanismo do site: modo salvo ou do navegador, sem clarão.
+      (function () {
+        var mode = null;
+        try { mode = localStorage.getItem("refy:mode"); } catch (e) {}
+        if (mode !== "light" && mode !== "dark") mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = mode;
+        document.documentElement.style.colorScheme = mode;
+      })();
+    </script>
+    <style>
+      /* Tokens copiados de src/tokens/tokens.css (tema padrão do refy).
+         A admin é servida pelo Worker, fora do build do site, então os
+         valores viajam aqui; mudou o token lá, ajuste aqui também. */
+      :root, [data-theme="light"] {
+        --bg: #ffffff; --surface: #ffffff; --surface-2: #f7f7f7;
+        --ink-1: #0e0e10; --ink-2: #3e3e44; --ink-3: #68676d;
+        --line: #d9dedd; --primary: #087f5b; --primary-soft: #e7f8f0;
+      }
+      [data-theme="dark"] {
+        --bg: #12161b; --surface: #1d242c; --surface-2: #252e38;
+        --ink-1: #f2f5f8; --ink-2: #c6d0da; --ink-3: #adbdcc;
+        --line: #566574; --primary: #087f5b; --primary-soft: #123c2d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink-1);
+        font-family: "Source Sans 3", system-ui, sans-serif; font-size: 16px;
+      }
+      main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+      h1, h2 { font-family: Manrope, "Source Sans 3", system-ui, sans-serif; }
+      h1 { font-size: 28px; margin: 0 0 4px; }
+      h2 { font-size: 19px; margin: 36px 0 12px; }
+      .sub { color: var(--ink-3); margin: 0 0 8px; }
+      .topo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+      .sair { color: var(--primary); text-decoration: none; font-weight: 600; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; padding: 16px;
+      }
+      .card .rotulo { color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+      .card .valor { font-family: Manrope, sans-serif; font-size: 32px; font-weight: 700; margin-top: 6px; }
+      .card .nota { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+      table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+      th { background: var(--surface-2); color: var(--ink-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+      tr:last-child td { border-bottom: none; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .barra { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; min-width: 120px; }
+      .barra > div { height: 100%; background: var(--primary); }
+      .aviso {
+        background: var(--primary-soft); border: 1px solid var(--line);
+        border-radius: 12px; padding: 14px 16px; color: var(--ink-2);
+      }
+      .serie { display: flex; align-items: flex-end; gap: 3px; height: 96px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+      .serie .col { flex: 1 0 10px; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 2px; }
+      .erro { color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="topo">
+        <div>
+          <h1>Métricas do refy</h1>
+          <p class="sub" id="atualizado">Carregando…</p>
+        </div>
+        <a class="sair" href="/logout">Sair</a>
+      </div>
+
+      <div class="cards" id="cards"></div>
+
+      <h2>Últimos dias</h2>
+      <div class="serie" id="serie" aria-label="Páginas vistas por dia"></div>
+
+      <h2>Páginas mais vistas</h2>
+      <table>
+        <thead><tr><th>Página</th><th class="num">Visitas</th><th></th></tr></thead>
+        <tbody id="paginas"></tbody>
+      </table>
+
+      <h2>De onde vem o tráfego</h2>
+      <table>
+        <thead><tr><th>Origem</th><th class="num">Visitas</th></tr></thead>
+        <tbody id="origens"></tbody>
+      </table>
+
+      <h2>Borda da Cloudflare (últimas 24 horas)</h2>
+      <div id="borda"></div>
+
+      <p class="sub" style="margin-top:36px">
+        Visitas a páginas vêm do GoatCounter, sem cookie e sem dado pessoal.
+        A borda conta todo pedido que chega ao domínio, inclusive robôs e
+        arquivos, por isso os números não batem entre si: são réguas
+        diferentes. Guia: docs/ADMIN-METRICAS.md no repositório.
+      </p>
+    </main>
+    <script src="/admin.js?v=20261218"></script>
+  </body>
+</html>

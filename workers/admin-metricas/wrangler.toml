@@ -1,0 +1,49 @@
+# Admin de métricas do refy.
+# Publicar: npx wrangler deploy (dentro de workers/admin-metricas/).
+# Antes de publicar, siga docs/ADMIN-METRICAS.md: criar o namespace KV e
+# trocar o id abaixo pelo real, e preencher o GITHUB_CLIENT_ID.
+name = "refy-admin-metricas"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = false
+# Variáveis cadastradas no painel sobrevivem ao deploy a partir do
+# repositório, em vez de serem apagadas por não estarem neste arquivo.
+keep_vars = true
+
+# Rota do subdomínio. A zona refy.design já é gerenciada na Cloudflare
+# (é a mesma conta do Worker do MCP), então o domínio personalizado
+# resolve sem trocar nameserver de nada.
+routes = [
+  { pattern = "admin.refy.design", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Sem isto, os arquivos estáticos respondem antes do Worker e a página
+# abre deslogada. O Worker autentica primeiro e só então serve os arquivos.
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "ADMIN_KV"
+# Trocar pelo id do namespace criado no painel (guia, passo 3).
+id = "PREENCHER_ID_DO_KV"
+
+[vars]
+# Login pelo GitHub, liberado só para este usuário. Sem Access, sem cartão.
+ALLOWED_GITHUB_LOGIN = "viniciuscoimbra"
+# Código do site no GoatCounter (o nome que aparece no endereço
+# codigo.goatcounter.com). Ajuste se o seu for outro.
+GOATCOUNTER_CODE = "refy"
+# Client ID do GitHub OAuth App (não é segredo). Preencher antes do deploy
+# (guia, passo 4).
+GITHUB_CLIENT_ID = "PREENCHER_CLIENT_ID"
+# Segredos só via wrangler secret put, nunca aqui:
+# GITHUB_CLIENT_SECRET e SESSION_SECRET.
+# Estatística da borda (etapa opcional do guia): CLOUDFLARE_ZONE_ID como
+# variável e CLOUDFLARE_ANALYTICS_TOKEN como secret, com permissão só de
+# leitura Zone Analytics Read na zona refy.design. Sem eles, o card da
+# borda aparece como ainda não ligado, sem quebrar a admin.
+
+[observability]
+enabled = true
