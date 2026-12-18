@@ -108,6 +108,12 @@ claude mcp add refy -- npx --no-install refy-mcp
 
 São oito ferramentas: `refy_search` acha a família pela necessidade escrita em português, inglês ou espanhol; `refy_component` lê a API; `refy_collections` lista as coleções; `refy_validate` confere o código contra a API e as regras do `check`; `refy_theme_generate` e `refy_theme_validate` geram e conferem tema com contraste AA; `refy_theme_extract` tira o tema de um site; `refy_compare` compara a captura do original com a tela do refy. O servidor remoto (refy.design/mcp) tem as sete primeiras, porque não lê arquivos da sua máquina. [Outros clientes e limites](docs/MCP.md).
 
+### Testar no Glama
+
+[![viniciuscoimbra/refy-design MCP server](https://glama.ai/mcp/servers/viniciuscoimbra/refy-design/badges/score.svg)](https://glama.ai/mcp/servers/viniciuscoimbra/refy-design)
+
+O refy está no [Glama](https://glama.ai/mcp/servers/viniciuscoimbra/refy-design): veja as ferramentas e a nota de qualidade, e teste o servidor on-line com o [MCP Inspector](https://glama.ai/mcp/inspector) antes de instalar.
+
 ## O que há no catálogo
 
 - **Componentes:** 135 famílias (35 átomos, 71 moléculas e 29 organismos), com uso, API, exemplos interativos e código copiável. Os 575 trechos tirados das fontes compilam contra a API pública.

@@ -6,6 +6,14 @@ All notable changes to refy are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-18
+
+Mobile: `@refy-design/mobile` does not follow and stays at 1.5.0; web only: the Glama link in the README.
+
+### Changed
+
+- The README in English, Portuguese and Spanish has a "Try it on Glama" section with the link to refy on Glama, where you can see the MCP server's tools and test it online with the MCP Inspector before installing.
+
 ## [1.14.0] - 2026-12-17
 
 Mobile: `@refy-design/mobile` does not follow and stays at 1.5.0; web only: the `bento-01` template, `aria-current` on `Button` with `href` and the `Calendar` grid for screen readers.
@@ -406,7 +414,8 @@ First public version.
 
 - `ContentCard` (and its old name `PropertyCard`): `address`, `price` and `priceSuffix` still work and may be removed from 2.0.0 on. Use `subtitle`, `value` and `valueSuffix`.
 
-[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/viniciuscoimbra/refy-design/compare/v1.14.1...HEAD
+[1.14.1]: https://github.com/viniciuscoimbra/refy-design/compare/v1.14.0...v1.14.1
 [1.14.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/viniciuscoimbra/refy-design/compare/v1.11.0...v1.12.0

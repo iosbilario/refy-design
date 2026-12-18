@@ -1,6 +1,6 @@
 {
   "name": "@refy-design/web",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "description": "refy: React design system for web and React Native. One theme file restyles every component; MCP server and agent catalog included.",
   "license": "Apache-2.0",
   "type": "module",
@@ -41,6 +41,7 @@
   },
   "scripts": {
     "check:specs": "node scripts/check-specs.mjs",
+    "wt": "node scripts/worktree.mjs",
     "storybook": "storybook dev -p 6006 --host 127.0.0.1 --no-open",
     "build-storybook": "storybook build",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
